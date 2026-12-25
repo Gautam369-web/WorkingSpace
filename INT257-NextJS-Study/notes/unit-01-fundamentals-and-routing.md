@@ -1,324 +1,467 @@
 # Unit I: Fundamentals of Next.js & Routing and Navigation
 
-> **Course Outcome (CO1)**: Explain the architecture and routing mechanisms of Next.js applications.
-> **Linked Practicals**: Practical 1 & Practical 2
+> **Course Outcome (CO1):** Explain the architecture and routing mechanisms of Next.js applications.
+> **Syllabus Coverage:**
+> - **Chapter 1 — Fundamentals of Next.js:** Introduction to Next.js, Features of Next.js, Project Structure, App Router, Development Workflow
+> - **Chapter 2 — Routing and Navigation:** File-based Routing, Dynamic Routes, Nested Routes, Layouts, Navigation, Error and Loading UI
+> - **Practicals Covered:** Practical 1 & Practical 2
 
 ---
 
-## Part 1: Fundamentals of Next.js
+# Chapter 1: Fundamentals of Next.js
 
-### 1. Introduction to Next.js (Next.js Kya Hai?)
+## 1.1 Introduction to Next.js
 
-**Simple English:**
-Next.js is a **full-stack React framework** built by Vercel. While React is only a **UI library** (it helps you build components like buttons, cards, and pages), Next.js adds everything needed to build a complete, fast, production-ready web application — including routing, server-side rendering, backend APIs, image optimization, and easy deployment.
+### Simple English
+**Next.js** is an open-source **full-stack React framework** created and maintained by **Vercel**. While React focuses only on building User Interface (UI) components, Next.js provides the complete structure, server capabilities, routing system, compiler, and optimizations required to build fast, scalable, production-ready web applications.
 
-**Hinglish Explanation:**
-Socho **React** sirf ek **car ka engine** hai — bahut powerful hai, par usse chalane ke liye aapko khud steering wheel (Routing), gearbox (Build tool), headlights (SEO), aur body (Backend/SSR) alag-alag lagane padte hain.
-**Next.js** ek **complete ready-to-drive car** hai jo React ke engine par bani hai! Isme routing, backend API, fast loading, SEO, sab kuch built-in milta hai.
+### Hinglish Intuition
+Socho **React** sirf ek **powerful car engine** hai. Engine akele road par nahi chal sakta — uske liye aapko steering wheel (Routing), body & seats (Layouts/CSS), headlights (SEO), aur fuel tank (Backend API/Data fetching) khud lagane padte hain.
+**Next.js** us React engine par bani **ek complete ready-to-drive luxury car** hai! Isme React ka power toh hai hi, saath me wo saare tools built-in hain jo ek real-world website banane ke liye chahiye hote hain.
 
-#### React vs Next.js (Quick Comparison)
+### React (Library) vs Next.js (Framework)
 
-| Feature | Plain React (e.g., Vite) | Next.js (App Router) |
+| Comparison Point | Plain React (Vite / CRA) | Next.js (App Router) |
 | :--- | :--- | :--- |
-| **Type** | UI Library | Full-stack Framework |
-| **Rendering** | Mostly Client-Side (CSR) | Server-Side (SSR), Static (SSG), ISR + Client |
-| **Routing** | External library chahiye (`react-router-dom`) | Built-in **File-based Routing** |
-| **Backend / API** | Alag Express/Node server banana padta hai | Built-in **Route Handlers** & **Server Actions** |
-| **SEO** | Weak by default (empty HTML initially) | Strong (HTML server se ready aata hai) |
+| **Category** | UI Library (sirf View layer) | Full-Stack Framework |
+| **Rendering** | Client-Side Rendering (CSR) only | Server-Side (SSR), Static (SSG), ISR, Partial Prerendering, + CSR |
+| **Routing** | External package (`react-router-dom`) | Built-in **File-system Routing** (`app/` folder) |
+| **Backend API** | Alag Node/Express server banana padta hai | Built-in **Route Handlers** (`route.js`) & **Server Actions** |
+| **SEO Support** | Poor by default (empty HTML shell) | Excellent (HTML server par render hota hai + Metadata API) |
+| **Image & Font Opt.** | Manual setup | Built-in `<Image />` aur `next/font` |
+| **Zero-Config Setup** | Manual bundling/routing setup | Turbopack, ESLint, Tailwind, TypeScript ready |
 
 ---
 
-### 2. Features of Next.js (Next.js ki Khaas Baatein)
+## 1.2 Features of Next.js (Khaas Baatein)
 
-1. **App Router & File-based Routing**: Folder banao, route ready! Extra router config nahi likhni padti.
-2. **React Server Components (RSC)**: Components by default server par run hote hain -> browser ko kam JavaScript bhejni padti hai -> website super fast hoti hai.
-3. **Multiple Rendering Modes**: SSR, SSG, ISR, aur CSR sab ek hi app me mix kar sakte ho.
-4. **Full-Stack Capabilities**: Route Handlers (REST APIs) aur Server Actions (form submit directly server function se) built-in hain.
-5. **Built-in Optimizations**: `next/image` (auto image resize/WebP), `next/font` (zero layout shift fonts), automatic Code Splitting.
-6. **Built-in Loading & Error Handling**: Sirf `loading.js` aur `error.js` file banao, Next.js khud handle kar lega.
-7. **TypeScript, Tailwind CSS & ESLint Support**: Setup ke time hi ready milta hai.
+1. **App Router Architecture (`app/`):** Modern routing system built on **React Server Components (RSC)**, supporting shared nested layouts, streaming UI, and colocation of files.
+2. **File-Based Routing:** Folder banao, `page.js` rakho — URL automatic ready! Koi manual `<Routes>` config nahi.
+3. **Server Components by Default:** Components server par run hote hain, isliye browser ko kam JavaScript download karni padti hai → fast load time!
+4. **Hybrid Rendering Strategies:** Ek hi app me kuch pages Static (SSG), kuch Dynamic (SSR), aur kuch Interactive (CSR) ho sakte hain.
+5. **Full-Stack Features:** Same project ke andar REST APIs (**Route Handlers**) aur direct form backend functions (**Server Actions**) bana sakte ho.
+6. **Automatic Code Splitting:** Har page sirf apne kaam ka JavaScript load karta hai; poora app ek baar me download nahi hota.
+7. **Built-in Performance Optimizations:**
+   - `next/image`: Automatic WebP/AVIF compression, resizing, aur lazy loading.
+   - `next/font`: Google/local fonts without layout flicker (zero CLS).
+   - `next/script`: Third-party scripts efficiently load karna.
+8. **Built-in Error, Loading & 404 Conventions:** Sirf `loading.js`, `error.js`, aur `not-found.js` files banakar edge cases handle kar sakte ho.
+9. **Turbopack Bundler:** Rust-based super-fast bundler (Next.js 16 me default!) jo Instant Hot Reload deta hai.
 
 ---
 
-### 3. Project Structure (Folder aur Files Samjho)
+## 1.3 Creating a Next.js Project & Project Structure
 
-Jab aap `npx create-next-app@latest` chalate ho, toh aisa structure milta hai:
+### How to Create a New Project
+```bash
+npx create-next-app@latest my-nextjs-app
+```
+CLI aapse kuch simple questions poochega (JavaScript/TypeScript, Tailwind CSS, ESLint, App Router, `src/` directory, Import alias `@/*`).
+
+### Complete Project Structure (Line-by-Line Samjho)
 
 ```text
 my-nextjs-app/
-├── app/                   # MAIN FOLDER (App Router yahin rehta hai!)
-│   ├── layout.js          # Root layout (<html> aur <body> sab pages ke liye common)
-│   ├── page.js            # Home page -> URL: "/"
-│   ├── globals.css        # Global CSS / Tailwind import
-│   └── favicon.ico        # Browser tab icon
-├── public/                # Static files (images, icons, PDFs) -> URL: "/logo.png"
-├── node_modules/          # Installed npm packages (Git me push nahi karte)
-├── next.config.mjs        # Next.js settings (image domains, redirects, etc.)
-├── package.json           # Project metadata, dependencies & scripts (dev, build, start)
-├── eslint.config.mjs      # Code quality rules
-└── .gitignore             # Git ko batata hai kaunsi files ignore karni hain (.next, node_modules)
+├── app/                     # MAIN APP ROUTER DIRECTORY (Sabhi routes & pages yahin!)
+│   ├── layout.js            # Root Layout (<html> aur <body> tags yahin hote hain)
+│   ├── page.js              # Home Page -> URL: "/"
+│   ├── globals.css          # Global CSS styles (Tailwind CSS import)
+│   └── favicon.ico          # Browser tab icon
+├── public/                  # Static files (images, logos, PDFs) -> seedha "/" se serve hota hai
+│   └── logo.png             # Access in code as: "/logo.png" (not "/public/logo.png"!)
+├── node_modules/            # Installed npm dependencies (GitHub par push NAHI karte!)
+├── .next/                   # Auto-generated build/dev cache (kabhi manually edit mat karo!)
+├── next.config.mjs          # Next.js configuration (images remotePatterns, redirects, etc.)
+├── package.json             # Dependencies & npm scripts ("dev", "build", "start", "lint")
+├── eslint.config.mjs        # Code quality & Next.js best-practice lint rules
+├── jsconfig.json            # Path alias config (e.g., "@/*" maps to root "./*")
+└── .gitignore               # Tells Git to ignore node_modules/, .next/, .env*
 ```
 
-**Hinglish Tip:**
-- `app/` ke andar jo bhi folders banoge, wo URL paths ban jaate hain.
-- `public/` ke andar jo images rakhoge (e.g., `public/hero.png`), unhe code me seedha `/hero.png` likh ke access karte hain (`public` nahi likhte URL me!).
-- `.next/` folder automatic banta hai jab app run/build hota hai — isko kabhi manually edit nahi karte.
+### Important Folder Rules (Hinglish Tips)
+- **`public/` folder rule:** Agar aapne `public/images/hero.png` rakha hai, toh code me `<img src="/images/hero.png" />` likhoge — URL me `public` shabd **nahi** likhte!
+- **`@/*` Import Alias:** `import Navbar from "@/app/components/Navbar"` likhne se `../../../../` jaise messy relative paths se bach jaate ho!
+- **Optional `src/` folder:** Kuch companies `app/` ko `src/app/` ke andar rakhti hain taaki root folder clean dikhe. Functionality 100% same rehti hai.
 
 ---
 
-### 4. App Router (`app/` directory)
+## 1.4 The App Router (`app/` Directory)
 
-**Simple English:**
-The **App Router** (introduced in Next.js 13+ and standard in Next.js 15/16) uses the `app/` directory. It is built on **React Server Components**, supports **shared nested layouts**, streaming `loading.js` states, `error.js` boundaries, and Server Actions.
-*(Older Next.js versions used the `pages/` directory, called Pages Router — aajkal modern projects App Router hi use karte hain.)*
+### Simple English
+Next.js has two routing systems in its history:
+1. **Pages Router (`pages/`):** The older system (Next.js 1–12). Every file inside `pages/` became a route, and data fetching required `getServerSideProps` / `getStaticProps`.
+2. **App Router (`app/`):** The modern system (introduced in Next.js 13 and standard in Next.js 15/16). Built on **React Server Components**, it allows nested layouts, streaming loading states, `async/await` components, and colocated components inside route folders.
 
-**Special Reserved Filenames in `app/` (Ye naam fix hain!):**
+### Special Reserved Files Inside `app/`
+App Router me kuch file names **reserved (fix)** hain — Next.js inka naam dekh kar khud samajh jata hai kya karna hai:
 
-| File Name | Kaam (Purpose) |
-| :--- | :--- |
-| `page.js` (or `.jsx`/`.tsx`) | Route ka actual UI — **bina `page.js` ke URL open nahi hoga!** |
-| `layout.js` | Shared wrapper UI (Navbar, Sidebar, Footer) jo child pages par persist rehta hai |
-| `loading.js` | Jab page/data load ho raha ho tab automatic spinner/skeleton dikhata hai |
-| `error.js` | Agar page me crash/error aaye toh poora app crash hone ke bajay fallback UI dikhata hai (must be `'use client'`) |
-| `not-found.js` | Custom 404 page jab koi galat URL khole ya `notFound()` call ho |
-| `route.js` | Backend REST API endpoint banata hai (same folder me `page.js` aur `route.js` ek saath nahi rakh sakte) |
+| Special File | Role / Purpose | Must Be Client? |
+| :--- | :--- | :--- |
+| `page.js` | Makes a route publicly accessible and renders its unique UI | No (Server by default) |
+| `layout.js` | Shared UI wrapper (Navbar/Sidebar) preserved across child routes | No (Server by default) |
+| `template.js` | Like `layout.js`, par har navigation par re-mount (fresh state) hota hai | No |
+| `loading.js` | Instant loading skeleton/spinner using React `<Suspense>` | No |
+| `error.js` | Error boundary that catches crashes inside the route segment | **YES (`"use client"`)** |
+| `global-error.js` | Root-level error boundary catching errors inside Root `layout.js` | **YES (`"use client"`)** |
+| `not-found.js` | Custom 404 UI shown when URL doesn't match or `notFound()` runs | No |
+| `route.js` | Server-side REST API endpoint (`GET`, `POST`, etc.) | Server only |
+| `default.js` | Fallback UI for unmatched Parallel Route slots (`@folder`) | No |
 
----
-
-### 5. Development Workflow (Kaam Kaise Karte Hain?)
-
-1. **Create App**: `npx create-next-app@latest my-app`
-2. **Start Dev Server**: `npm run dev`
-   - Runs at `http://localhost:3000`
-   - **Fast Refresh / Hot Reload**: Code save karte hi browser bina refresh hue update ho jata hai.
-3. **Edit & Build Routes**: `app/` me folders aur `page.js` files banate hain.
-4. **Lint Check**: `npm run lint` — syntax aur best-practice warnings check karne ke liye.
-5. **Production Build & Test**:
-   - `npm run build` — app ko optimize karke `.next/` me compile karta hai.
-   - `npm run start` — compiled production server chalata hai.
+> **Golden Rule:** Same folder me `page.js` aur `route.js` **ek saath nahi** rakh sakte! Kyunki ek URL par browser ko HTML page chahiye ya API JSON response — conflict ho jayega!
 
 ---
 
-## Part 2: Routing and Navigation
+## 1.5 Development Workflow
 
-### 1. File-based Routing (Folder = URL!)
+Ek professional Next.js developer ka daily workflow 4 commands par chalta hai:
 
-**Simple English:**
-In Next.js, you don't write `<Route path="/about" element={<About />} />`. Instead, **folders define URL segments**, and a `page.js` file inside that folder makes the route publicly accessible.
+1. **Development Mode (`npm run dev`):**
+   - Server starts at `http://localhost:3000`.
+   - **Fast Refresh:** Code save karte hi browser me turant changes dikhte hain bina component state khoye!
+   - Detailed error overlay screen par dikhta hai debugging ke liye.
+2. **Linting (`npm run lint`):**
+   - Next.js ESLint rules check karta hai (jaise `<img>` ki jagah `<Image />` use karo, broken `<a>` ki jagah `<Link>`, React hook warnings).
+3. **Production Build (`npm run build`):**
+   - Saare routes compile karta hai, JS/CSS minify karta hai, static pages pre-render karta hai, aur `.next/` folder me optimized output banata hai.
+   - Terminal me route table dikhti hai (`○ Static`, `◐ Partial Prerender`, `ƒ Dynamic`).
+4. **Production Start (`npm run start`):**
+   - Build ke baad production server run karta hai — real website ki speed check karne ke liye!
 
-**Example:**
+---
+
+# Chapter 2: Routing and Navigation
+
+## 2.1 File-Based Routing (Folder = Route)
+
+### Simple English
+In the App Router, **folders define URL segments**, and a **`page.js`** file inside a folder makes that path publicly accessible as a web page.
+
+### Visual Mapping
 ```text
 app/
-├── page.js              ──►  http://localhost:3000/
+├── page.js                ──►  https://site.com/
 ├── about/
-│   └── page.js          ──►  http://localhost:3000/about
+│   └── page.js            ──►  https://site.com/about
 └── contact/
-    └── page.js          ──►  http://localhost:3000/contact
+    ├── page.js            ──►  https://site.com/contact
+    └── ContactForm.js     ──►  (Not a URL! Safe helper component)
 ```
 
-**Important Rule (Hinglish):**
-Agar aapne `app/components/Card.js` banaya aur usme `page.js` nahi hai, toh `/components` URL **accessible nahi hoga**. Ye bahut useful hai kyunki aap safely helper files route folders ke paas rakh sakte ho!
+### Colocation Advantage (Hinglish)
+Notice `app/contact/ContactForm.js`! Kyunki iska naam `page.js` nahi hai, agar koi browser me `/contact/ContactForm` kholega toh **404 milega**. Iska fayda ye hai ki aap kisi page se jude components, CSS, ya helper functions usi folder ke andar safely rakh sakte ho!
+
+### Bonus Folder Conventions (URL me nahi aate!)
+1. **Route Groups `(folderName)`:** Parentheses wale folder URL se skip ho jaate hain!
+   - `app/(auth)/login/page.js` → URL is **`/login`** (not `/(auth)/login`!).
+   - *Use case:* Login/Signup pages ko alag layout dena bina URL badle!
+2. **Private Folders `_folderName`:** Underscore se shuru hone wale folders ko Next.js completely routing se ignore karta hai (e.g., `app/dashboard/_components/`).
 
 ---
 
-### 2. Nested Routes (Folder ke Andar Folder)
+## 2.2 Nested Routes
 
-**Simple English:**
-Putting folders inside folders creates **multi-segment (nested) URLs**.
+Folders ke andar folders banakar aap multi-level nested URLs banate ho:
 
 ```text
 app/
 └── dashboard/
-    ├── page.js              ──►  /dashboard
-    ├── settings/
-    │   └── page.js          ──►  /dashboard/settings
-    └── profile/
-        └── page.js          ──►  /dashboard/profile
+    ├── page.js                ──►  /dashboard
+    ├── profile/
+    │   └── page.js            ──►  /dashboard/profile
+    └── settings/
+        ├── page.js            ──►  /dashboard/settings
+        └── security/
+            └── page.js        ──►  /dashboard/settings/security
 ```
 
 ---
 
-### 3. Dynamic Routes (`[slug]` or `[id]`)
+## 2.3 Dynamic Routes (`[id]`, `[...slug]`, `[[...slug]]`)
 
-**Simple English:**
-What if you have 1,000 products or blog posts? You cannot create 1,000 folders! Instead, wrap the folder name in **square brackets** like `[id]` or `[slug]`. It matches any value in that URL segment.
+### Why Do We Need Dynamic Routes?
+Socho aap ek e-commerce site (Amazon) ya LMS bana rahe ho jisme 10,000 courses ya products hain. Har item ke liye alag folder banana impossible hai!
+Isliye hum **Square Brackets `[paramName]`** use karte hain jo kisi bhi value ko URL se dynamically catch kar leta hai.
 
-**Hinglish:**
-Socho Amazon par 10 lakh products hain — har product ke liye alag folder banana impossible hai! Isliye `[id]` naam ka folder banate hain. `/products/1`, `/products/shoes`, `/products/999` — sab ek hi `app/products/[id]/page.js` file handle karti hai.
+### Types of Dynamic Routes
 
-```text
-app/
-└── courses/
-    ├── page.js              ──►  /courses
-    └── [id]/
-        └── page.js          ──►  /courses/1, /courses/nextjs, /courses/42
-```
+| Folder Pattern | Example URLs Matched | `await params` Value |
+| :--- | :--- | :--- |
+| `app/courses/[id]/page.js` | `/courses/1`, `/courses/int257` | `{ id: "int257" }` |
+| `app/shop/[cat]/[id]/page.js` | `/shop/books/42` | `{ cat: "books", id: "42" }` |
+| `app/docs/[...slug]/page.js` *(Catch-All)* | `/docs/a`, `/docs/a/b/c` *(NOT `/docs`)* | `{ slug: ["a", "b", "c"] }` |
+| `app/docs/[[...slug]]/page.js` *(Optional Catch-All)* | `/docs`, `/docs/a`, `/docs/a/b` | `{}` or `{ slug: ["a", "b"] }` |
 
-**Code Example (Next.js 15/16 Important Rule: `params` is a Promise!):**
+### Code Example (Next.js 15/16 Rule: `params` is a Promise!)
+
 ```jsx
 // app/courses/[id]/page.js
-export default async function CourseDetailPage({ params }) {
-  // Next.js 15/16 me params ko 'await' karna zaroori hai!
+import { Suspense } from "react";
+
+async function CourseDetails({ params }) {
+  // CRITICAL NEXT.JS 15/16 RULE: params ko await karna zaroori hai!
   const { id } = await params;
 
   return (
     <div>
-      <h1>Course ID: {id}</h1>
+      <h1>Course Code: {id}</h1>
+      <p>Showing syllabus and notes for {id}.</p>
     </div>
+  );
+}
+
+export default function CoursePage({ params }) {
+  return (
+    <Suspense fallback={<p>Loading course...</p>}>
+      <CourseDetails params={params} />
+    </Suspense>
+  );
+}
+```
+> **Hinglish Note:** Next.js 16 me `params` aur `searchParams` asynchronous Promises hote hain. Agar aap seedha `params.id` likhoge bina `await` ke, toh warning/error aayega. Aur `Cache Components` mode me `params` read karne wale component ko `<Suspense>` me wrap karna best practice hai!
+
+---
+
+## 2.4 Layouts (`layout.js`) vs Templates (`template.js`)
+
+### Simple English
+A **Layout** is UI shared across multiple routes. When a user navigates between child routes sharing the same layout, **React preserves the layout component**: it does not re-render, and any client state (like an input value, scroll position, or sidebar counter) stays intact!
+
+### Visual Hierarchy (Component Tree)
+Jab user `/dashboard/settings` kholta hai, Next.js components ko ek Russian-doll ki tarah nest karta hai:
+
+```text
+<RootLayout>                      (app/layout.js -> Top Navbar + Footer)
+  <DashboardLayout>               (app/dashboard/layout.js -> Left Sidebar)
+    <ErrorBoundary>               (error.js)
+      <Suspense fallback={...}>   (loading.js)
+        <SettingsPage />          (app/dashboard/settings/page.js)
+      </Suspense>
+    </ErrorBoundary>
+  </DashboardLayout>
+</RootLayout>
+```
+
+### Code Example: Root Layout & Nested Layout
+
+```jsx
+// 1. app/layout.js (Root Layout - MANDATORY)
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en">
+      <body>
+        <header>My Website Navbar</header>
+        <main>{children}</main>
+        <footer>© 2026 INT257</footer>
+      </body>
+    </html>
   );
 }
 ```
 
-#### Bonus: Catch-All Dynamic Routes (`[...slug]`)
-- `app/docs/[...slug]/page.js` matches `/docs/a`, `/docs/a/b`, `/docs/a/b/c`.
-- `app/docs/[[...slug]]/page.js` (double brackets) also matches `/docs` itself!
-
----
-
-### 4. Layouts (`layout.js`)
-
-**Simple English:**
-A Layout is UI that is **shared between multiple pages**. On navigation, layouts **preserve state**, remain interactive, and **do not re-render**.
-- `app/layout.js` is the **Root Layout** (mandatory — must have `<html>` and `<body>`).
-- `app/dashboard/layout.js` is a **Nested Layout** — sirf `/dashboard` aur uske child pages (`/dashboard/settings`) ko wrap karega!
-
-**Visual Diagram:**
-```text
-RootLayout (<html> + Top Navbar + Footer)
-  └── DashboardLayout (Left Sidebar)
-        └── page.js (/dashboard/settings)
-```
-
-**Code Example:**
 ```jsx
-// app/dashboard/layout.js
+// 2. app/dashboard/layout.js (Nested Layout - NO <html> or <body> tags!)
 import Link from "next/link";
 
 export default function DashboardLayout({ children }) {
   return (
-    <div style={{ display: "flex", gap: "20px" }}>
+    <div style={{ display: "flex", gap: "24px" }}>
       <aside>
-        <h3>Sidebar</h3>
         <Link href="/dashboard">Overview</Link>
         <Link href="/dashboard/settings">Settings</Link>
       </aside>
-      <main>{children}</main>
+      <section>{children}</section>
     </div>
   );
 }
 ```
-Yahan `{children}` ki jagah active route ka `page.js` automatically render hota hai!
+
+### `layout.js` vs `template.js` (Exam Favorite Question!)
+- **`layout.js`:** Navigation par **persist** rehta hai (state reset nahi hoti, animation dubara nahi chalti). 95% cases me yahi use hota hai.
+- **`template.js`:** Har child navigation par **naya instance** mount hota hai (state reset hoti hai, `useEffect` dubara chalta hai, page-enter animations har click par chalte hain).
 
 ---
 
-### 5. Navigation (`<Link>` and `useRouter`)
+## 2.5 Navigation (Ek Page se Doosre Page Par Jaana)
 
-Next.js me ek page se doosre page par jaane ke **2 main tareeke** hain:
+Next.js me navigation ke **4 main ways** hain:
 
-#### A. `<Link>` Component (90% cases me yahi use karo!)
-Normal HTML `<a>` tag poora page reload karta hai (slow!). Next.js ka `<Link>` **client-side navigation** karta hai bina page refresh kiye, aur background me next page ko **prefetch** bhi kar leta hai!
+### 1. `<Link>` Component (Client-Side Navigation — Recommended!)
+Normal HTML `<a href="/about">` browser ko poora page dobara reload karne par majboor karta hai (poora CSS/JS/Layout restart hota hai).
+Next.js ka `<Link href="/about">`:
+- **Soft Navigation:** Sirf naya route segment update hota hai — bina page refresh ke!
+- **Automatic Prefetching:** Jab `<Link>` screen (viewport) me dikhta hai, Next.js background me us page ka data pehle se fetch kar leta hai taaki click karte hi page **instant** khule!
 
 ```jsx
 import Link from "next/link";
 
-export default function Navbar() {
+export default function Nav() {
   return (
     <nav>
       <Link href="/">Home</Link>
-      <Link href="/courses">Courses</Link>
-      <Link href="/courses/101">Course 101</Link>
+      <Link href="/courses/int257">INT257</Link>
+      {/* Dynamic query params example */}
+      <Link href={{ pathname: "/search", query: { q: "nextjs" } }}>
+        Search
+      </Link>
     </nav>
   );
 }
 ```
 
-#### B. `useRouter()` Hook (Programmatic Navigation)
-Jab button click, login success, ya form submit ke baad code ke through redirect karna ho — tab `useRouter` from `next/navigation` use karte hain (only in `'use client'` components!).
+### 2. `useRouter()` Hook (Programmatic Navigation in Client Components)
+Jab button click, login success, ya timer ke baad JavaScript code se redirect karna ho:
+> **Warning:** App Router me hamesha `"next/navigation"` se import karein (`"next/router"` old Pages Router ka hai!).
 
 ```jsx
 "use client";
 import { useRouter } from "next/navigation";
 
-export default function GoBackButton() {
+export default function LoginButton() {
   const router = useRouter();
 
+  function handleSuccess() {
+    router.push("/dashboard");    // History me add karke navigate
+    // router.replace("/dashboard"); // History replace (back button se wapas login par na aaye!)
+    // router.back();                // Browser back button jaisa
+    // router.refresh();             // Current route ka server data reload
+  }
+
+  return <button onClick={handleSuccess}>Go to Dashboard</button>;
+}
+```
+
+### 3. `usePathname()` & Active Link Highlighting
+Current URL path padhne ke liye (Client Component me, wrapped in `<Suspense>` when using Partial Prefetching):
+```jsx
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+export default function ActiveLink({ href, label }) {
+  const pathname = usePathname();
+  const active = pathname === href;
   return (
-    <button onClick={() => router.push("/courses")}>
-      Go to Courses
-    </button>
+    <Link href={href} style={{ fontWeight: active ? "bold" : "normal" }}>
+      {label}
+    </Link>
   );
 }
 ```
-*Common methods:* `router.push('/path')`, `router.replace('/path')`, `router.back()`, `router.refresh()`.
-*(Warning: Always import from `next/navigation` in App Router, NOT `next/router`!)*
+
+### 4. `redirect()` Function (Server-Side Redirect)
+Server Component ya Server Action ke andar se turant doosre page par bhejne ke liye:
+```jsx
+import { redirect } from "next/navigation";
+
+export default async function SecretPage() {
+  const isLoggedIn = false;
+  if (!isLoggedIn) {
+    redirect("/login");
+  }
+  return <h1>Secret Content</h1>;
+}
+```
 
 ---
 
-### 6. Error UI (`error.js`) and Loading UI (`loading.js`)
+## 2.6 Loading UI, Error UI & Not Found UI
 
-#### A. `loading.js` (Automatic Loading Spinner/Skeleton)
-Jab kisi route ka Server Component data load karne me time leta hai (e.g., 2 seconds), toh `loading.js` automatically dikhta hai jab tak `page.js` ready nahi hota. Under the hood, Next.js ise React `<Suspense>` me wrap karta hai.
+### A. `loading.js` (Automatic Loading State)
+Jab kisi route segment ka Server Component database ya API se data laane me time leta hai, Next.js us `page.js` ko automatically `<Suspense fallback={<Loading />}>` me wrap kar deta hai.
+- **Instant Feedback:** User ko turant skeleton/spinner dikhta hai jab tak server data ready nahi hota.
+- **Interruptible Navigation:** Agar loading chal rahi ho aur user kisi doosre link par click kare, toh browser wait nahi karta — turant naye link par chala jata hai!
 
 ```jsx
 // app/courses/loading.js
 export default function Loading() {
-  return <p>Loading courses... Please wait!</p>;
+  return <div className="animate-pulse">Loading courses, please wait...</div>;
 }
 ```
 
-#### B. `error.js` (Graceful Error Boundary)
-Agar route me runtime error aaye, toh white crash screen dikhane ki jagah `error.js` ek clean fallback UI aur **"Try Again"** (`retry()`) button dikhata hai.
-**Rule:** `error.js` **MUST** have `"use client";` at the very top!
+### B. `error.js` (Graceful Error Boundary)
+Agar `page.js` me runtime error aa jaye, toh poori website crash hone (white screen) ke bajay sirf us segment ki jagah `error.js` dikhta hai — **Navbar aur Sidebar bilkul safe rehte hain!**
+
+**Important Rules:**
+1. `error.js` **MUST** have `"use client";` at line 1 (kyunki React Error Boundaries sirf Client Components me chalti hain).
+2. Next.js 16 me `error.js` ko 2 useful props milte hain:
+   - `error`: Thrown error object (`error.message` dev me actual msg dikhata hai; production me sensitive details hide karke generic message + `error.digest` log ID deta hai).
+   - `retry`: Function to re-fetch and re-render the failed route segment! *(Older `reset()` clears client error state without re-fetching — Next.js 16 prefers `retry()`.)*
+3. `error.js` apne **same folder ke `layout.js`** ke errors nahi pakad sakta (kyunki layout error boundary ke upar hota hai). Root layout ke errors pakadne ke liye `app/global-error.js` banate hain (jisme apna `<html>` aur `<body>` tag hona zaroori hai!).
 
 ```jsx
 // app/courses/error.js
 "use client";
 
-export default function Error({ error, retry }) {
+export default function CourseError({ error, retry }) {
   return (
-    <div>
-      <h2>Kuch galat ho gaya! ({error.message})</h2>
+    <div style={{ border: "1px solid red", padding: "16px" }}>
+      <h2>Something went wrong!</h2>
+      <p>{error instanceof Error ? error.message : "Unknown error"}</p>
       <button onClick={() => retry()}>Try Again</button>
     </div>
   );
 }
 ```
-*(Note: Next.js 16 me `retry()` server data ko re-fetch + re-render karne ke liye preferred hai; older versions ya client-only state clear ke liye `reset()` use hota tha.)*
 
-#### C. `not-found.js` (404 Page)
-Jab user kisi invalid route par jaaye ya code me `notFound()` function call ho:
+### C. `not-found.js` (404 Handling)
+Do tareekon se trigger hota hai:
+1. User koi aisa URL khole jo app me exist hi nahi karta.
+2. Code ke andar aap explicitly `notFound()` call karein (e.g., course ID database me nahi mili):
+
 ```jsx
+// app/courses/[id]/page.js
 import { notFound } from "next/navigation";
 
-// inside page.js:
-if (!course) {
-  notFound(); // shows nearest not-found.js
+async function CourseDetail({ params }) {
+  const { id } = await params;
+  const course = await findCourseById(id);
+
+  if (!course) {
+    notFound(); // Nearest not-found.js UI render karega with HTTP 404!
+  }
+
+  return <h1>{course.title}</h1>;
 }
 ```
 
 ---
 
-## Hands-On Practice Tasks (Unit I)
+## Common Mistakes & Debugging Traps (Avoid These!)
 
-Ye sab abhi `practice-app/` me bana hua hai — chalao aur modify karke dekho:
-
-1. **Task 1 (Explore Structure)**: `practice-app/app/layout.js` aur `practice-app/app/page.js` kholkar dekho kaise Root Layout sab pages ko wrap karta hai.
-2. **Task 2 (Create Your Own Route)**: `practice-app/app/profile/page.js` banao aur Navbar me uska `<Link href="/profile">` add karo.
-3. **Task 3 (Nested Layout)**: `practice-app/app/labs/unit-1/dashboard/` me jaakar dekho kaise nested layout kaam karta hai aur ek naya sub-page `/labs/unit-1/dashboard/analytics` add karo.
-4. **Task 4 (Dynamic Route)**: `/labs/unit-1/topics/[slug]` kholo aur URL me apna custom naam daal kar dekho (e.g., `/labs/unit-1/topics/my-custom-topic`).
-5. **Task 5 (Test Loading & Error UI)**:
-   - `/labs/unit-1/slow-demo` kholo aur 1.5s ka automatic `loading.js` dekho!
-   - `/labs/unit-1/error-demo?crash=true` kholo aur `error.js` + `Try Again` button test karo!
+1. **Forgetting `await params`:** Writing `const { id } = params;` instead of `const { id } = await params;`.
+2. **Missing `"use client"` in `error.js` or hooks:** Using `useState`, `useRouter`, or creating `error.js` without `"use client"` causes a build error.
+3. **Putting `<html>` & `<body>` in nested layouts:** Only the **Root** `app/layout.js` should render `<html>` and `<body>`.
+4. **Using `<a>` for internal navigation:** Causes slow full-page reloads and loses client state! Always use `<Link>`.
+5. **Importing `useRouter` from `"next/router"`:** In App Router, always import from `"next/navigation"`.
 
 ---
 
-## Exam / Viva Quick Questions (Revision)
+## Self-Test Exercises (With Answer Key)
 
-1. **Q: App Router me kaunsi file route ko publicly accessible banati hai?**
-   - **Ans:** `page.js` (bina `page.js` ke folder sirf ek non-routable directory rehti hai).
-2. **Q: `error.js` file ke top par `"use client"` kyun likhna padta hai?**
-   - **Ans:** Kyunki Next.js ka `error.js` React Error Boundary use karta hai, jo sirf Client Components me work karti hai (aur user `retry()` / `reset()` button par click kar sake).
-3. **Q: `<a>` tag aur Next.js `<Link>` me kya farq hai?**
-   - **Ans:** `<a>` poora browser page reload karta hai; `<Link>` client-side navigation + automatic prefetching karta hai bina reload ke.
-4. **Q: Next.js 15/16 me dynamic route `params` kaise access karte hain?**
-   - **Ans:** Component ko `async` banakar `const { id } = await params;` use karte hain, kyunki `params` ab ek Promise hai.
+1. **Q1:** Suppose you create `app/about/Banner.js` without a `page.js` inside `app/about/`. What happens if someone visits `/about`?
+2. **Q2:** A user is on `/dashboard/profile` and clicks a `<Link>` to `/dashboard/settings`. Inside `app/dashboard/layout.js`, there is a search box with typed text. Will the text disappear?
+3. **Q3:** You create `app/(admin)/users/page.js`. What is the actual URL in the browser?
+4. **Q4:** What is the difference between `[...slug]` and `[[...slug]]`?
+
+<details>
+<summary>Click to Reveal Answer Key</summary>
+
+1. **404 Not Found!** Only `page.js` makes a folder publicly routable. `Banner.js` stays safely private (colocated).
+2. **No, the text stays!** Layouts preserve component state and do not unmount/remount across sibling child routes.
+3. **`/users`** — Route Groups wrapped in parentheses `(admin)` are omitted from the URL!
+4. `[...slug]` matches `/docs/a` and `/docs/a/b`, **not** `/docs`. `[[...slug]]` (double brackets) is optional catch-all, so it **also** matches `/docs`!
+
+</details>
+
+---
+
+## Exam / Viva Quick Question Bank
+
+1. **Q: Explain why Next.js App Router is preferred over Pages Router.**
+   - **Ans:** App Router supports React Server Components by default (smaller client JS bundle), nested layouts that preserve state, streaming UI via `loading.js` / `<Suspense>`, colocated files, and Server Actions.
+2. **Q: Can `page.js` and `route.js` exist in the same folder?**
+   - **Ans:** No. Both handle incoming HTTP `GET` requests for the same URL path, creating an ambiguity between returning HTML (`page.js`) and returning raw/JSON data (`route.js`).
+3. **Q: Why does `global-error.js` require its own `<html>` and `<body>` tags?**
+   - **Ans:** Because `global-error.js` replaces the Root `app/layout.js` when the root layout itself crashes, so it must define the complete HTML document shell.
+4. **Q: How does `<Link>` make navigation faster than `<a>`?**
+   - **Ans:** `<Link>` performs client-side (soft) navigation updating only changed segments without reloading the page, and automatically prefetches linked routes in the background when they enter the viewport.

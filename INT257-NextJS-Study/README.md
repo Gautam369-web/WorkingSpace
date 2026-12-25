@@ -1,45 +1,45 @@
-# INT257: Modern Web Application Development (Next.js Study & Practice Hub)
+# INT257: Modern Web Application Development — Complete Book & Practice Hub
 
-Welcome! Ye folder aapka complete **study + hands-on practice workspace** hai **INT257 (Next.js App Router)** ke liye.
-Har topic ko **simple English + Hinglish** me explain kiya gaya hai, real-life analogies aur working code ke saath, taaki aapko sirf ratta na maarna pade — balki concept dil se samajh aaye!
+Welcome! Ye folder aapka **complete textbook + hands-on practice workspace** hai **INT257 (Next.js App Router)** ke liye.
+Har chapter **simple English + Hinglish** me likha gaya hai — real-life analogies, diagrams, line-by-line code walkthroughs, common debugging traps, self-test exercises (with answers), aur exam/viva question banks ke saath!
 
 ---
 
-## Course Overview
+## Course Details (`INT257.pdf`)
 
 | Item | Details |
 | :--- | :--- |
 | **Course Code & Title** | `INT257: Modern Web Application Development` |
 | **Credits & Hours** | `L:2  T:0  P:2  Credits:3` (Session 2026-27) |
-| **Main Framework** | **Next.js (App Router)** — React-based Full-Stack Framework |
+| **Framework** | **Next.js 16 (App Router)** |
 | **Text Book** | *Modern Web Applications with Next.js* — Shubham Jain & Mathew Dony (AVA Publishing) |
 | **Reference Book** | *Scalable Application Development with NestJS* — Pacifique Linjanja (Packt Publishing) |
 
 ---
 
-## Course Outcomes (COs) — Simple Meaning
+## Course Outcomes (CO1 – CO6)
 
-- **CO1**: Next.js ka architecture aur routing system (App Router, nested/dynamic routes) samajhna aur explain karna.
-- **CO2**: Rendering strategies (SSR, SSG, ISR, CSR) aur data fetching (Server/Client, caching) use karke fast web apps banana.
-- **CO3**: Full-stack features banana using REST APIs (Route Handlers), Forms, aur Server Actions.
-- **CO4**: Authentication (login/sessions), Authorization (RBAC), aur ORM ke through Database CRUD operations implement karna.
-- **CO5**: App performance optimize karna (`next/image`, Metadata/SEO, lazy loading) aur production build deploy karna with monitoring/logging.
-- **CO6**: Advanced features (Parallel Routes, Proxy, Intercepting Routes, Edge Runtime, i18n) aur Industry Best Practices follow karna.
+- **CO1:** Explain the architecture and routing mechanisms of Next.js applications.
+- **CO2:** Apply rendering and data fetching strategies to develop responsive web applications.
+- **CO3:** Apply full-stack features using APIs and Server Actions in Next.js.
+- **CO4:** Demonstrate authentication and database operations in modern web applications.
+- **CO5:** Analyze application performance and deploy production-ready Next.js applications.
+- **CO6:** Analyze scalable Next.js application practices based on industry standards.
 
 ---
 
-## Study Notes (Unit by Unit)
+## Book Table of Contents (Read Chapter-by-Chapter)
 
-Click karke kisi bhi unit ke notes kholein:
-
-| Unit | Topics Covered | Notes File | Status |
-| :--- | :--- | :--- | :--- |
-| **Unit I** | Fundamentals of Next.js, App Router, Project Structure, Routing, Layouts, Navigation, Loading & Error UI | [unit-01-fundamentals-and-routing.md](./notes/unit-01-fundamentals-and-routing.md) | Ready + Practice Live |
-| **Unit II** | SSR, SSG, ISR, CSR, Strategy Selection, Server vs Client Components, Fetch API, Caching & Revalidation | [unit-02-rendering-and-data-fetching.md](./notes/unit-02-rendering-and-data-fetching.md) | Ready |
-| **Unit III** | Route Handlers, REST APIs, HTTP Methods, Dynamic APIs, Server Actions, Validation, File Upload, Optimistic UI | [unit-03-api-and-server-actions.md](./notes/unit-03-api-and-server-actions.md) | Ready |
-| **Unit IV** | AuthN vs AuthZ, Sessions, Protected Routes, RBAC, ORM Basics, DB CRUD, Validation, Env Variables | [unit-04-auth-and-database.md](./notes/unit-04-auth-and-database.md) | Ready |
-| **Unit V** | Image Optimization, Metadata API, Code Splitting, Lazy Loading, SEO, Production Build, Deployment, Monitoring & Logging | [unit-05-performance-seo-and-deployment.md](./notes/unit-05-performance-seo-and-deployment.md) | Ready |
-| **Unit VI** | Parallel Routes, Proxy (`proxy.ts`), Intercepting Routes, Edge Runtime, i18n, Architecture, Security, Testing | [unit-06-advanced-and-industry-practices.md](./notes/unit-06-advanced-and-industry-practices.md) | Ready |
+| Chapter / Unit | Topics Included | Read File |
+| :--- | :--- | :--- |
+| **Chapter 0 (Preface)** | Client vs Server, HTTP Request/Response, Why React Alone Isn't Enough, Core Terms | [00-preface-react-to-nextjs-bridge.md](./notes/00-preface-react-to-nextjs-bridge.md) |
+| **Unit I (Chapters 1–2)** | Intro, Features, Structure, App Router, Workflow, File/Dynamic/Nested Routing, Layouts vs Templates, `<Link>`, `useRouter`, `loading.js`, `error.js`, `not-found.js` | [unit-01-fundamentals-and-routing.md](./notes/unit-01-fundamentals-and-routing.md) |
+| **Unit II (Chapters 3–4)** | SSR, SSG, ISR, CSR, Strategy Selection, Server vs Client Components, Fetch API, Client/Server Fetching, Streaming, Caching & Revalidation | [unit-02-rendering-and-data-fetching.md](./notes/unit-02-rendering-and-data-fetching.md) |
+| **Unit III (Chapters 5–6)** | Route Handlers (`route.js`), REST APIs, HTTP Methods, Dynamic APIs, Req/Res, Server Actions, `useActionState`, Zod Validation, File Upload, `useOptimistic` | [unit-03-api-and-server-actions.md](./notes/unit-03-api-and-server-actions.md) |
+| **Unit IV (Chapters 7–8)** | AuthN vs AuthZ, Password Hashing, Sessions (Stateful vs JWT), Cookies, Protected Routes, RBAC, ORM Basics, Singleton DB Connection, CRUD, Validation, `.env` | [unit-04-auth-and-database.md](./notes/unit-04-auth-and-database.md) |
+| **Unit V (Chapters 9–10)** | `next/image`, `next/font`, Metadata API (`robots.js`, `sitemap.js`), Code Splitting, `next/dynamic`, Core Web Vitals, `next build`, Docker/Vercel, Monitoring & `instrumentation.js` | [unit-05-performance-seo-and-deployment.md](./notes/unit-05-performance-seo-and-deployment.md) |
+| **Unit VI (Chapters 11–12)** | Parallel Routes (`@slot`), Proxy (`proxy.js`), Intercepting Routes, Edge vs Node Runtime, i18n, Architecture (DAL), Component Organization, Security, Testing (Vitest + Playwright) | [unit-06-advanced-and-industry-practices.md](./notes/unit-06-advanced-and-industry-practices.md) |
+| **Lab Workbook** | Complete Step-by-Step Guide & Code for **All 10 Practicals** | [practicals-workbook.md](./notes/practicals-workbook.md) |
 
 ---
 
@@ -58,17 +58,14 @@ Click karke kisi bhi unit ke notes kholein:
 
 ---
 
-## How to Run the Practice App (`practice-app/`)
+## How to Study & Practice
 
-```bash
-cd INT257-NextJS-Study/practice-app
-npm run dev
-```
-
-Browser me open karein: `http://localhost:3000`
-
-### Study Method (Best Way to Learn)
-1. **Ek Unit ek baar me padho** (notes folder se).
-2. **`practice-app/` me file kholo** aur code dekho.
-3. **Khud change karke experiment karo** (jaise naya route add karna, error trigger karna, ya API test karna).
-4. **Har Unit ke end me diye "Practice Tasks" complete karo!**
+1. **Pehle Book Padho (`notes/`):** `Chapter 0` se start karke `Unit I` → `Unit VI` tak ek-ek unit padho.
+2. **Self-Test Solve Karo:** Har chapter ke end me **Self-Test Exercises** aur **Viva Q&A** check karo.
+3. **Practice App Me Experiment Karo (`practice-app/`):**
+   ```bash
+   cd INT257-NextJS-Study/practice-app
+   npm install
+   npm run dev
+   ```
+   Unit 1 ke interactive labs pehle se bane hain (`app/labs/unit-1/`); baaki units aap step-by-step practice karte hue build kar sakte ho!
