@@ -46,7 +46,7 @@ Socho **React** sirf ek **powerful car engine** hai. Engine akele road par nahi 
    - `next/font`: Google/local fonts without layout flicker (zero CLS).
    - `next/script`: Third-party scripts efficiently load karna.
 8. **Built-in Error, Loading & 404 Conventions:** Sirf `loading.js`, `error.js`, aur `not-found.js` files banakar edge cases handle kar sakte ho.
-9. **Turbopack Bundler:** Rust-based super-fast bundler (Next.js 16 me default!) jo Instant Hot Reload deta hai.
+9. **Turbopack Bundler:** Rust-based super-fast **bundler** (code ko combine aur browser-ready banane wala tool, Next.js 16 me default!) jo Instant Hot Reload deta hai.
 
 ---
 
@@ -148,7 +148,7 @@ app/
 ```
 
 ### Colocation Advantage (Hinglish)
-Notice `app/contact/ContactForm.js`! Kyunki iska naam `page.js` nahi hai, agar koi browser me `/contact/ContactForm` kholega toh **404 milega**. Iska fayda ye hai ki aap kisi page se jude components, CSS, ya helper functions usi folder ke andar safely rakh sakte ho!
+*(**Colocation** ka matlab: helper files ko unke route folder ke paas hi rakhna.)* Notice `app/contact/ContactForm.js`! Kyunki iska naam `page.js` nahi hai, agar koi browser me `/contact/ContactForm` kholega toh **404 milega**. Iska fayda ye hai ki aap kisi page se jude components, CSS, ya helper functions usi folder ke andar safely rakh sakte ho!
 
 ### Bonus Folder Conventions (URL me nahi aate!)
 1. **Route Groups `(folderName)`:** Parentheses wale folder URL se skip ho jaate hain!

@@ -51,7 +51,7 @@ Browser runs JS ──► Browser fetches API ──► UI finally appears!
 
 ### How It Works
 1. During `npm run build`, Next.js executes the page **once** on the build server.
-2. It generates pure `.html` + payload files and stores them on disk / CDN.
+2. It generates pure `.html` + payload files and stores them on disk / **CDN** *(Content Delivery Network — duniya bhar me faili fast cache servers)*.
 3. When 10,000 users visit the page, the CDN serves the exact same pre-built HTML in milliseconds!
 
 ```text
@@ -82,7 +82,7 @@ export async function generateStaticParams() {
 ```
 
 ### Pros & Cons
-- **Pros:** Blazing fast (TTFB near zero), ultra-cheap hosting (CDN), top-tier SEO.
+- **Pros:** Blazing fast (**TTFB** — *Time To First Byte, yaani server se pehla byte aane ka time* — near zero), ultra-cheap hosting (CDN), top-tier SEO.
 - **Cons:** Data becomes stale if database updates — requires a rebuild (unless you use ISR!).
 
 ---
@@ -224,7 +224,7 @@ export default async function NewsPage() {
      );
    }
    ```
-3. **Serialization Rule:** Props passed from a Server Component to a Client Component must be **JSON-serializable** (strings, numbers, arrays, plain objects). You **cannot** pass functions (except Server Actions) or class instances!
+3. **Serialization Rule:** Props passed from a Server Component to a Client Component must be **JSON-serializable** *(yaani aisa data jo easily plain text/JSON me convert hoke network par bheja ja sake — jaise strings, numbers, booleans, arrays, plain objects)*. You **cannot** pass functions (except Server Actions) or class instances!
 
 ---
 
@@ -325,7 +325,7 @@ export default function LiveSearch() {
 ```
 
 ### Method 2: Data Fetching Libraries (Industry Standard)
-In real projects, `useEffect` lacks caching, deduplication, and automatic retry. Developers use **SWR** (by Vercel) or **TanStack Query (React Query)**:
+In real projects, `useEffect` lacks caching, **deduplication** *(ek hi data ke liye duplicate API calls rokna)*, and automatic retry. Developers use **SWR** (by Vercel) or **TanStack Query (React Query)**:
 ```jsx
 const { data, error, isLoading } = useSWR("/api/students", fetcher);
 ```

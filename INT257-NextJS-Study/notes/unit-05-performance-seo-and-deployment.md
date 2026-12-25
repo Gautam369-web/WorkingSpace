@@ -38,7 +38,7 @@ export default function Hero() {
       src={heroImg}
       alt="INT257 Course Banner"
       placeholder="blur"   // Blur preview jab tak image load ho!
-      priority             // Above-the-fold hero image turant load ho (improves LCP!)
+      priority             // Above-the-fold (jo bina scroll kiye screen par pehle dikhe) turant load ho (improves LCP!)
     />
   );
 }
@@ -83,7 +83,7 @@ export default nextConfig;
 
 ## 9.2 Font Optimization (`next/font`)
 
-External Google Fonts `<link>` tag lagane se network round-trip hota hai aur text pehle default font me dikh kar achanak badalta hai (**FOUT**).
+External Google Fonts `<link>` tag lagane se network round-trip hota hai aur text pehle default font me dikh kar achanak badalta hai (**FOUT** — *Flash of Unstyled Text*).
 `next/font/google` build time par fonts ko self-host kar leta hai — **zero external Google network request** aur **zero layout shift**:
 
 ```jsx
@@ -196,7 +196,7 @@ export default function PostCreator() {
 ### Why Next.js Ranks Well on Google (SEO)
 1. **Pre-rendered HTML (SSR / SSG):** Crawlers ko turant complete text, headings, aur links milte hain bina client JS wait kiye.
 2. **Semantic HTML:** `<header>`, `<nav>`, `<main>`, `<article>`, `<h1>`–`<h3>` hierarchy properly use karna.
-3. **Structured Data (JSON-LD):** Google Rich Snippets (star ratings, course info) ke liye `<script type="application/ld+json">` embed karna.
+3. **Structured Data (JSON-LD):** Google Rich Snippets *(search results me stars ⭐, price, ya FAQ dikhane ke liye)* `<script type="application/ld+json">` embed karna.
 4. **Fast Core Web Vitals** (Google Ranking Signal!):
 
 | Metric | Full Form | Target | How Next.js Improves It |
@@ -283,13 +283,13 @@ Live hone ke baad kaise pata chalega site fast chal rahi hai ya nahi?
    }
    ```
 2. **Lighthouse Audit (Chrome DevTools):** Performance, Accessibility, Best Practices, aur SEO score 0–100 measure karne ke liye.
-3. **OpenTelemetry (`@vercel/otel`):** Server traces (DB query latency, API timing) monitor karne ke liye.
+3. **OpenTelemetry (`@vercel/otel`):** Server traces *(kaunsi DB query ya API kitna time le rahi hai — ye track karne ka standard tool)*.
 
 ---
 
 ## 10.5 Error Logging & Observability
 
-Production me crashes ko users se chupana aur developers ko turant alert bhejna zaroori hai:
+*(**Observability** = live app ke logs, speed, aur errors par nazar rakhna.)* Production me crashes ko users se chupana aur developers ko turant alert bhejna zaroori hai:
 
 1. **Client & Route Errors (`error.js` + `global-error.js`):**
    - Production me `error.message` generic hota hai security ke liye, par **`error.digest`** ek unique ID deta hai jisse aap server logs me exact stack trace dhoondh sakte ho!

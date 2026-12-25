@@ -21,17 +21,19 @@ Socho aap flight pakadne airport gaye:
 1. Gate par guard aapka **Passport / Aadhaar** check karta hai ki aap wahi insaan ho jo ticket par likha hai → **Authentication (AuthN)**.
 2. Plane ke andar air-hostess aapka **Boarding Pass** dekh ke batati hai ki aap Economy seat par baith sakte ho, Business class ya Cockpit me nahi ja sakte → **Authorization (AuthZ)**!
 
-### Password Security Rule (NEVER Store Plain Text Passwords!)
-Agar database leak ho jaye toh hackers saare passwords padh lenge! Isliye password save karne se pehle **One-Way Cryptographic Hash** banate hain (using **`bcrypt`** or **`argon2`** with salt):
-```js
-import bcrypt from "bcryptjs";
+### Common Authentication Methods
+1. **Email + Password (Credentials):** Password ko database me kabhi plain text save mat karo! Save karne se pehle **One-Way Hash** + **Salt** *(password ke saath random characters milana taaki do users ke same password ka hash bhi alag bane)* lagao using **`bcrypt`** or **`argon2`**:
+   ```js
+   import bcrypt from "bcryptjs";
 
-// Signup ke waqt:
-const hashedPassword = await bcrypt.hash(plainPassword, 12);
+   // Signup ke waqt:
+   const hashedPassword = await bcrypt.hash(plainPassword, 12);
 
-// Login ke waqt:
-const isMatch = await bcrypt.compare(enteredPassword, user.hashedPassword);
-```
+   // Login ke waqt:
+   const isMatch = await bcrypt.compare(enteredPassword, user.hashedPassword);
+   ```
+2. **OAuth 2.0 / Social Login ("Continue with Google / GitHub"):**
+   - **Simple Hinglish:** User ko naya password yaad nahi rakhna padta! Aapki website Google/GitHub se poochti hai, Google user ki permission se verify karke safe token wapas bhejta hai.
 
 ---
 
@@ -49,16 +51,16 @@ HTTP ek **stateless protocol** hai — matlab server har request ke baad bhool j
 | **Best Use Case** | Banking, SaaS dashboards needing instant session revocation | High-scale apps, simple auth flows |
 
 ### Why HTTP-Only Cookies Beat `localStorage`!
-**Never store auth tokens in `localStorage`!** Agar site par koi XSS script chal gayi toh `localStorage.getItem("token")` se hacker token chura lega.
+**Never store auth tokens in `localStorage`!** Agar site par koi **XSS (Cross-Site Scripting)** attack ho jaye *(matlab hacker koi fake JS script chalakar `localStorage.getItem("token")` padh le)* toh aapka token chori ho jayega.
 Instead, store tokens/sessions in **HTTP-Only Cookies**:
 ```js
 import { cookies } from "next/headers";
 
 const cookieStore = await cookies();
 cookieStore.set("session", signedToken, {
-  httpOnly: true,                 // JavaScript (document.cookie) padh nahi sakta!
+  httpOnly: true,                 // Browser JavaScript (document.cookie) ise padh nahi sakta!
   secure: process.env.NODE_ENV === "production", // Sirf HTTPS par bhejo
-  sameSite: "lax",                // CSRF attacks se protection
+  sameSite: "lax",                // CSRF protection (kisi fake site se aapke naam par silent request bhejne se rokta hai)
   maxAge: 60 * 60 * 24 * 7,       // 7 days
   path: "/",
 });
@@ -160,7 +162,8 @@ export async function requireRole(allowedRoles) {
 ```
 
 **Resource Ownership Check (IDOR Prevention!):**
-Sirf role check kaafi nahi hota! Socho ek student doosre student ke notes delete karne ke liye `/api/notes/42` par `DELETE` request bheje! Always check ownership:
+*(**IDOR = Insecure Direct Object Reference** — matlab sirf URL me ID badal kar, jaise `/api/notes/42` se `/api/notes/43`, kisi doosre user ka private data dekh ya delete kar lena!)*
+Sirf role check kaafi nahi hota — hamesha check karo ki user khud us data ka owner hai ya admin:
 ```js
 // Inside Server Action / Route Handler:
 const note = await prisma.note.findUnique({ where: { id: noteId } });
@@ -187,7 +190,7 @@ await prisma.student.create({ data: { name: "Riya" } });
 Aur ORM automatically safe, parameterized SQL banakar database se baat kar leta hai!
 
 ### Benefits of Using an ORM (Prisma / Drizzle ORM)
-1. **SQL Injection Protection:** ORMs use parameterized queries automatically.
+1. **SQL Injection Protection:** *(SQL Injection = input box me SQL command daal kar DB hack karna.)* ORMs user input ko alag safe parameter ki tarah bhejte hain (**parameterized queries**), command ka hissa nahi banate.
 2. **Schema & Migrations:** Ek central file me tables define karo, aur `migrate` command DB tables khud bana deti hai.
 3. **Developer Productivity:** Auto-complete aur clear error messages milte hain.
 4. **Database Portability:** SQLite se PostgreSQL par shift karna aasaan hota hai.
@@ -237,7 +240,7 @@ if (process.env.NODE_ENV !== "production") {
 }
 ```
 
-*(Note on Serverless & Connection Pooling: Production platforms like Vercel deploy serverless functions that scale quickly; use a connection pooler like PgBouncer / Prisma Accelerate / Neon pooled URL to avoid exhausting DB connections!)*
+*(Note on Serverless & Connection Pooling: Production platforms like Vercel deploy serverless functions that scale quickly; use a **connection pooler** — yaani baar-baar naya DB connection kholne ke bajay pehle se khule connections ko reuse karne wala manager — like PgBouncer / Prisma Accelerate / Neon pooled URL!)*
 
 ---
 

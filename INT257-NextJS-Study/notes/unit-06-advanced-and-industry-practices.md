@@ -136,7 +136,7 @@ app/
 ### Conceptual Understanding (For Syllabus & Architecture)
 Historically, Next.js supported two server execution runtimes:
 1. **Node.js Runtime (Default):** Full Node.js APIs (`fs`, `crypto`, TCP database connections like Prisma/Postgres). Runs in central server regions.
-2. **Edge Runtime:** Lightweight V8 isolate environment using Web Standard APIs (`fetch`, `Request`, `Response`, `WebCrypto`) running on CDN edge locations globally near the user for near-zero cold starts — **but cannot use `fs` or standard Node TCP drivers!**
+2. **Edge Runtime:** Lightweight V8 isolate environment *(ek chhota mini-sandbox jisme JavaScript turant start hota hai, poora Node.js server boot kiye bina)* using Web Standard APIs (`fetch`, `Request`, `Response`, `WebCrypto`) running on CDN edge locations globally near the user for near-zero cold starts — **but cannot use `fs` or standard Node TCP drivers!**
 
 | Comparison | Node.js Runtime | Edge Runtime |
 | :--- | :--- | :--- |
@@ -210,7 +210,7 @@ src/ (or root)
 Instead of scattering raw `prisma.user.findUnique()` calls inside 20 different pages, create central DAL functions (`lib/dal/courses.js`) that:
 1. Verify session & role first.
 2. Fetch from DB.
-3. Return **only safe DTO fields** (never password hashes or secret fields!).
+3. Return **only safe DTO fields** *(DTO = Data Transfer Object — matlab sirf zaroori safe fields `{ id, name }` bhejna, secret password hashes hata kar!)*.
 
 ---
 
@@ -219,7 +219,7 @@ Instead of scattering raw `prisma.user.findUnique()` calls inside 20 different p
 1. **Keep Client Components at the Leaves:** Page aur Layout ko Server Component rakho; sirf interactive button/search input ko `"use client"` banao.
 2. **Use Composition Over Direct Imports:** Server Components ko Client wrapper ke `children` prop me pass karo.
 3. **Colocate Route-Specific Files:** Jo component sirf `/dashboard` me use hota hai, use `app/dashboard/_components/` me rakho; global buttons ko `components/ui/` me.
-4. **Avoid Giant Barrel Files (`index.js` re-exporting 100 files):** Barrel files bundler tree-shaking slow kar sakti hain; direct imports (`@/components/ui/Button`) fast aur clean rehte hain.
+4. **Avoid Giant Barrel Files (`index.js` re-exporting 100 files):** Ek `index.js` se sab kuch re-export karne se bundler ka **tree-shaking** *(unused code hata kar bundle chhota karna)* slow ho sakta hai; direct imports (`@/components/ui/Button`) fast aur clean rehte hain.
 
 ---
 
@@ -231,10 +231,10 @@ Instead of scattering raw `prisma.user.findUnique()` calls inside 20 different p
 4. **Protect Environment Secrets:** Never put `NEXT_PUBLIC_` on secrets; keep `.env.local` in `.gitignore`.
 5. **Prevent XSS:** Avoid `dangerouslySetInnerHTML` unless sanitized with `DOMPurify`.
 6. **Set Security Headers in `next.config.mjs`:**
-   - `X-Frame-Options: DENY` (Clickjacking protection)
+   - `X-Frame-Options: DENY` (**Clickjacking** protection — *kisi fake site ko aapki site invisible frame me daal kar galat click karwane se rokna*)
    - `X-Content-Type-Options: nosniff`
    - `Referrer-Policy: strict-origin-when-cross-origin`
-   - **Content-Security-Policy (CSP)** to restrict unauthorized scripts.
+   - **Content-Security-Policy (CSP):** Browser ko batana ki sirf trusted scripts/images hi load hongi, hacker ki script block karo.
 
 ---
 
@@ -246,7 +246,7 @@ Ek industry-grade Next.js application ko **Testing Pyramid** ke 3 levels par tes
 | :--- | :--- | :--- | :--- |
 | **1. Unit Tests** | **Vitest** / Jest | Pure utilities, Zod validators, pricing calculations | Fast, runs in milliseconds |
 | **2. Component Tests** | **Vitest + React Testing Library** | Interactive Client Components (clicks, form errors, states) | Great for synchronous components |
-| **3. End-to-End (E2E) Tests** | **Playwright** / Cypress | Real headless browser testing full flows (Login → Server Component → Server Action → DB) | **Essential** because async Server Components can't run cleanly in pure unit tests! |
+| **3. End-to-End (E2E) Tests** | **Playwright** / Cypress | Real **headless browser** *(bina screen window khole background me chalne wala browser)* testing full flows (Login → Server Component → Server Action → DB) | **Essential** because async Server Components can't run cleanly in pure unit tests! |
 
 ### Minimal E2E Playwright Test Example
 ```js

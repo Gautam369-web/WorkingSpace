@@ -43,7 +43,7 @@ Next.js me aap `app/api/students/route.js` file banate ho aur aapki backend API 
 | **`PATCH`** | Partial Update | Sirf specific fields update karna (e.g., sirf `email`) | `200 OK` |
 | **`DELETE`** | Delete | Record delete karna | `200 OK` / `204 No Content` |
 
-*(Next.js also supports `HEAD` and `OPTIONS`, and automatically handles `OPTIONS` for CORS/preflight if needed, or returns `405 Method Not Allowed` for unexported methods.)*
+*(Next.js also supports `HEAD` and `OPTIONS` — useful for **CORS** [Cross-Origin Resource Sharing, yaani kisi doosri website se aapki API call karne ki permission] and returns `405 Method Not Allowed` for unexported methods.)*
 
 ### Complete CRUD Route Handler Example (`app/api/courses/route.js`)
 
@@ -351,8 +351,8 @@ When `<form>` has `<input type="file" name="resume" />`, Next.js automatically s
 ### File Upload Security Checklist
 1. Check if `file` exists and `file.size > 0`.
 2. Enforce maximum file size (e.g., 2 MB).
-3. Whitelist allowed MIME types (`image/png`, `image/jpeg`, `application/pdf`).
-4. Never trust `file.name` blindly (use `path.basename()` + UUID/timestamp to prevent path traversal `../../`).
+3. Whitelist allowed **MIME types** *(file format label jaise `image/png`, `image/jpeg`, `application/pdf`)*.
+4. Never trust `file.name` blindly (use `path.basename()` + UUID/timestamp to prevent **path traversal** — *matlab `../../` jaise file names daal ke server ke secret folders me file save karne ki hacking trick*).
 5. **Production note:** Serverless platforms (like Vercel) have read-only filesystems — save files locally only in local dev/VPS, and use **AWS S3 / Cloudinary / Vercel Blob** in production!
 
 ```js
