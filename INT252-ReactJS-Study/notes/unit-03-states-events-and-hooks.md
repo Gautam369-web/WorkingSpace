@@ -1,298 +1,278 @@
-# Unit III: States, Events & Hooks and Side Effects
+# Unit III: States, Events & Hooks (App Ko Interactive Banana!)
 
+> **Is Unit me kya seekhoge?**
+> 1. Button clicks (**Events**) aur component ki memory (**`useState`**) kaise kaam karti hai (Chapter 5)
+> 2. **Hooks** (`useEffect`, `useContext`, `useMemo`, `useCallback`, Custom Hooks) bilkul aasaan bhasha me (Chapter 6)
+> **Practicals:** Practical 5, 6, 7 & 8
 > **Course Outcome (CO3):** Apply React hooks to manage component state and user interactions.
-> **Syllabus Coverage:**
-> - **Chapter 5 — States and Events:** Event Handling, `useState`, State Update Behavior & Batching, Re-render Triggers, Derived State, State Management Best Practices
-> - **Chapter 6 — Hooks and Side Effects:** `useState`, `useEffect`, `useContext`, Dependency Array & Effect Cleanup, `useCallback`, `useMemo`, `React.memo`, Custom Hooks, Rules of Hooks, Common Pitfalls & Anti-patterns
-> - **Practicals Covered:** Practical 5, Practical 6, Practical 7 & Practical 8
 
 ---
 
-# Chapter 5: States and Events
-
-## 5.1 Event Handling Mechanisms in React
-
-### Simple English
-React handles user actions (`click`, `change`, `submit`, `keydown`) using **camelCase** props (`onClick`, `onChange`) passing a **function reference**, NOT a string or immediate call! Under the hood, React wraps browser events in a **`SyntheticEvent`** for consistent cross-browser behavior.
-
-### 3 Common Event Traps (Hinglish Me Dekho!)
-```jsx
-// 1. WRONG: Function turant call ho jayega render ke time!
-<button onClick={handleClick()}>Click</button>
-
-// 2. RIGHT: Function reference pass karo!
-<button onClick={handleClick}>Click</button>
-
-// 3. RIGHT (with arguments): Arrow function me wrap karo!
-<button onClick={() => handleDelete(item.id)}>Delete</button>
-```
-- **`e.preventDefault()`:** Form submit par page reload rokne ke liye.
-- **`e.stopPropagation()`:** Child click event ko parent container tak bubble hone se rokne ke liye.
+# Chapter 5: States & Events
 
 ---
 
-## 5.2 Local State Management (`useState`)
+## 5.1 Event Handling (Click, Type, Submit Pakadna)
 
-Normal JS variables (`let count = 0`) change hone par React screen update nahi karta! Jab component ko koi value yaad rakhni ho aur change hone par UI update karna ho, tab **`useState`** use karte hain:
+**Ye kya hai?**
+Jab user button dabaye (`onClick`), kuch type kare (`onChange`), ya form bheje (`onSubmit`), React ek function chala deta hai. *(React isse cross-browser consistent `SyntheticEvent` me wrap karke deta hai.)*
 
 ```jsx
-import { useState } from "react";
-
-export default function Counter() {
-  const [count, setCount] = useState(0); // [currentValue, updaterFunction]
-
-  return (
-    <button onClick={() => setCount(count + 1)}>
-      Clicked {count} times
-    </button>
-  );
-}
-```
-
----
-
-## 5.3 State Update Behavior, Batching & Functional Updater
-
-### 1. State Updates Are Asynchronous (Scheduled, Not Instant!)
-Agar aap `setCount(count + 1)` likh kar turant next line par `console.log(count)` karenge, toh aapko **purani value** dikhegi! Kyunki React `setCount` ko current render ke baad apply karne ke liye queue karta hai (**Snapshot rule**).
-
-### 2. Automatic Batching (React 18 / 19)
-Agar ek button click me aap 3 states update karein:
-```jsx
-function handleLogin() {
-  setUser("Riya");
-  setLoading(false);
-  setError(null);
-  // React teeno ko ek saath batch karke SIRF 1 RE-RENDER karega! (Super fast!)
-}
-```
-
-### 3. Functional Updater (`prev => prev + 1`) — MUST KNOW!
-Dekho kya hota hai agar aap ek click me 3 baar `+1` karein:
-```jsx
-// BUGGY: Teeno lines same snapshot `count` (0) padhengi -> final value = 1!
-function wrongTripleAdd() {
-  setCount(count + 1);
-  setCount(count + 1);
-  setCount(count + 1);
-}
-
-// CORRECT: Functional updater hamesha latest queued value (`prev`) deta hai -> final = 3!
-function rightTripleAdd() {
-  setCount((prev) => prev + 1);
-  setCount((prev) => prev + 1);
-  setCount((prev) => prev + 1);
-}
-```
-
----
-
-## 5.4 Re-render Triggers & Optimization Awareness
-
-A React component re-renders **only** when:
-1. Its own **state** changes (`useState` / `useReducer` setter with a new value).
-2. Its **parent component** re-renders (even if props didn't change, by default children also re-render!).
-3. A **Context** value it consumes via `useContext` changes.
-
----
-
-## 5.5 Derived State (Don't Duplicate State!)
-
-### Hinglish Golden Rule: Jo Value Existing State se Calculate Ho Sakti Hai, Uske Liye Alag `useState` MAT Banao!
-
-```jsx
-// ANTI-PATTERN (Bad!): Redundant state + extra render!
-const [items, setItems] = useState([100, 200]);
-const [total, setTotal] = useState(300); // Sync bug risk!
-
-// BEST PRACTICE (Derived State): Render ke time seedha calculate karo!
-const [items, setItems] = useState([100, 200]);
-const total = items.reduce((sum, p) => sum + p, 0); // Always 100% in sync!
-```
-
-### State Management Best Practices
-- **Minimal State:** Sirf wahi store karo jo calculate nahi ho sakta.
-- **Keep State Local First:** Har cheez global mat banao — jis component ko zaroorat hai wahin rakho (or lift to nearest common parent).
-- **Group Related State:** `loading` & `error` ya `x` & `y` coordinates ko saath me manage kar sakte ho, par unrelated states alag rakho.
-
----
-
-# Chapter 6: Hooks and Side Effects
-
-## 6.1 What Are Hooks & Rules of Hooks?
-
-**Hooks** (`use...` functions) React 16.8+ me aaye taaki functional components state, lifecycle side effects, aur context use kar sakein bina class components likhe.
-
-### Two Strict Rules of Hooks (Exam Favorite!)
-1. **Only Call Hooks at the Top Level:** Kabhi `if`, `for`, ya nested functions ke andar `useState` / `useEffect` mat likho! *(React hooks ko unke call order se pehchanta hai!)*
-2. **Only Call Hooks from React Functions:** Sirf React functional components ya Custom Hooks (`useSomething`) ke andar call karo, normal JS helper functions me nahi.
-
----
-
-## 6.2 Built-In Core Hooks Overview
-
-1. **`useState(initial)`:** Component ki local memory.
-2. **`useEffect(fn, deps)`:** Bahari duniya se baat karna (API calls, timers, DOM events, `localStorage`).
-3. **`useContext(MyContext)`:** Bina har level par props pass kiye (prop drilling) parent ka shared data directly padhna (Unit VI me detail me!).
-
----
-
-## 6.3 Managing Side Effects with `useEffect`
-
-### What is a Side Effect?
-Component ka main kaam JSX return karna hai. Iske alawa jo bhi bahar ka kaam ho — **data fetch karna, `setInterval`/`setTimeout` lagana, `document.title` badalna, `window.addEventListener` lagana** — wo **Side Effect** hai!
-
-### Dependency Array Semantics (3 Cases — Bahut Important!)
-
-| Syntax | Kab Chalta Hai? (Hinglish) | Use Case |
-| :--- | :--- | :--- |
-| `useEffect(() => { ... })` *(No array)* | **Har ek render** ke baad | Rarely used (can cause infinite loops!) |
-| `useEffect(() => { ... }, [])` *(Empty array)* | Sirf **1 baar component mount** hone par | Initial data load, window listener setup |
-| `useEffect(() => { ... }, [userId])` | Mount par + **jab-jab `userId` badle** | `userId` change hone par naya profile fetch karna |
-
-### Effect Cleanup (`return () => ...`) — Memory Leaks Roko!
-Agar aapne `setInterval` ya `addEventListener` lagaya aur user page chhod kar chala gaya (component **unmount** ho gaya), toh timer background me chalta rahega! Isliye `useEffect` ke andar se ek **cleanup function** return karte hain:
-
-```jsx
-import { useState, useEffect } from "react";
-
-export default function LiveClock() {
-  const [seconds, setSeconds] = useState(0);
-
-  useEffect(() => {
-    const timerId = setInterval(() => {
-      setSeconds((s) => s + 1);
-    }, 1000);
-
-    // Cleanup function: unmount hone par (ya effect re-run se pehle) chalta hai!
-    return () => {
-      clearInterval(timerId);
-    };
-  }, []);
-
-  return <p>Active for {seconds}s</p>;
-}
-```
-
----
-
-## 6.4 Performance Optimization (`useMemo`, `useCallback`, `React.memo`)
-
-### Hinglish Analogy: Memoization = Result Yaad Rakhna!
-Agar ek heavy calculation (e.g., 50,000 items sort/filter karna) har chhote button click par dubara chal raha hai, toh app hang lagti hai! **Memoization** purana result cache me yaad rakhta hai jab tak inputs na badlein:
-
-| Tool | Kya Cache Karta Hai? | Kab Use Karein? |
-| :--- | :--- | :--- |
-| **`useMemo(() => value, [deps])`** | **Calculated Value / Result** | Expensive filtering/sorting jo har render par nahi chalni chahiye |
-| **`useCallback(fn, [deps])`** | **Function Reference** | Jab child component `React.memo` me wrapped ho aur aap usse callback prop pass kar rahe ho |
-| **`React.memo(Component)`** | **Component Render Output** | Jab parent baar-baar re-render ho par heavy child ke props same rahein |
-
-```jsx
-import { useState, useMemo, useCallback, memo } from "react";
-
-// 1. React.memo: Jab tak props (`onSelect`) na badlein, Child re-render nahi hoga!
-const HeavyButton = memo(function HeavyButton({ onSelect }) {
-  console.log("HeavyButton rendered!");
-  return <button onClick={onSelect}>Select Item</button>;
-});
-
-export default function Store({ products }) {
-  const [theme, setTheme] = useState("light");
-  const [query, setQuery] = useState("");
-
-  // 2. useMemo: Theme change hone par expensive filter dubara nahi chalega!
-  const filtered = useMemo(() => {
-    return products.filter((p) => p.name.toLowerCase().includes(query.toLowerCase()));
-  }, [products, query]);
-
-  // 3. useCallback: Same function reference maintain rehti hai!
-  const handleSelect = useCallback(() => {
-    console.log("Selected!");
-  }, []);
+function ClickDemo() {
+  function sayHi() {
+    alert("Hi!");
+  }
 
   return (
     <div>
-      <button onClick={() => setTheme(theme === "light" ? "dark" : "light")}>Theme: {theme}</button>
-      <input value={query} onChange={(e) => setQuery(e.target.value)} />
-      <HeavyButton onSelect={handleSelect} />
-      <p>Found: {filtered.length}</p>
+      {/* ✅ Sahi: sirf function ka naam do */}
+      <button onClick={sayHi}>Say Hi</button>
+
+      {/* ❌ Galat: sayHi() likhoge toh page khulte hi alert baj jayega! */}
+      {/* <button onClick={sayHi()}>Say Hi</button> */}
+
+      {/* ✅ Jab input value bhejni ho: arrow function use karo */}
+      <button onClick={() => alert("Hello Rahul!")}>Greet Rahul</button>
     </div>
   );
 }
 ```
-> **Warning (Premature Optimization):** Har chhoti line par `useMemo`/`useCallback` mat lagao! Simple math (`a + b`) ke liye memoization khud zyada memory aur comparison cost leta hai. Sirf measurably slow renders par lagao!
+- `e.preventDefault()` → Form submit par page ko reload hone se roko!
+- `e.stopPropagation()` → Child click ko parent box tak jaane se roko!
 
 ---
 
-## 6.5 Custom Hooks (Reusable Stateful Logic)
+## 5.2 Local State (`useState` — Component Ki Yaaddasht)
 
-Jab 2–3 components me **same hook logic** (jaise `localStorage` sync, `debounce`, ya `windowWidth`) repeat ho raha ho, toh ek apna **`use...`** function bana lo!
+**Real-Life Example:**
+Normal JS variable `let count = 0;` badalne par React **sota rehta hai** — screen update nahi hoti!
+`useState` React ko jagata hai: *"Bhai data badal gaya, screen refresh kar!"*
 
 ```jsx
-// src/hooks/useLocalStorage.js
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
-export function useLocalStorage(key, initialValue) {
-  const [value, setValue] = useState(() => {
-    const saved = localStorage.getItem(key);
-    return saved !== null ? JSON.parse(saved) : initialValue;
-  });
+function Counter() {
+  const [count, setCount] = useState(0);
 
-  useEffect(() => {
-    localStorage.setItem(key, JSON.stringify(value));
-  }, [key, value]);
+  return (
+    <div>
+      <p>Score: {count}</p>
+      <button onClick={() => setCount(count + 1)}>+1 Add</button>
+    </div>
+  );
+}
+```
 
-  return [value, setValue];
+**Har Line Ka Matlab:**
+- `useState(0)` → Shuru me memory value `0` rakho.
+- `count` → Current value (abhi kitna score hai).
+- `setCount` → Score badalne ka remote button!
+- Button click → `setCount(1)` chalta hai → React `Counter` ko dubara chalata hai → screen par `Score: 1`!
+
+---
+
+## 5.3 State Batching & `prev => prev + 1` Trick
+
+### 1. Batching (Fast Kaam!)
+Agar ek click me aap 3 cheezein badlo (`setName`, `setAge`, `setDone`), toh React 3 baar screen refresh **nahi** karta — sabko ek saath jod ke **sirf 1 baar** update karta hai!
+
+### 2. Sabse Common Bug (`+3` Karna Tha, Sirf `+1` Hua!)
+```jsx
+// ❌ GALAT: Teeno lines purani value (0) padhengi -> answer = 1!
+function wrongAddThree() {
+  setCount(count + 1);
+  setCount(count + 1);
+  setCount(count + 1);
 }
 
-// Kisi bhi component me 1 line me reuse karo:
-// const [darkMode, setDarkMode] = useLocalStorage("dark-mode", false);
+// ✅ SAHI: `prev` hamesha sabse latest value deta hai -> answer = 3!
+function rightAddThree() {
+  setCount((prev) => prev + 1);
+  setCount((prev) => prev + 1);
+  setCount((prev) => prev + 1);
+}
 ```
-*(Remember: Custom hooks share **logic**, NOT state — har component ko apni independent state milti hai!)*
+**Yaad Rakho:** Jab nayi value purani value par depend kare, toh hamesha **`(prev) => ...`** likho!
 
 ---
 
-## 6.6 Common Pitfalls & Anti-Patterns
+## 5.4 Re-render Kab Hota Hai? (3 Triggers)
 
-1. **Infinite Loop in `useEffect`:**
-   ```jsx
-   // CRASH! Har render me state update -> phir render -> phir effect -> infinite loop!
-   useEffect(() => {
-     setCount(count + 1);
-   }); // Missing dependency array!
-   ```
-2. **Stale Closure *(purani value chipak jaana)*:** `setInterval` ke andar `setCount(count + 1)` with `[]` dependency hamesha `count = 0` ko yaad rakhta hai! Always use `setCount(prev => prev + 1)`.
-3. **Putting `useEffect` for Derived State:** Don't use `useEffect` just to compute `fullName = first + " " + last` — calculate directly during render!
-4. **Conditional Hook Calls:** `if (loggedIn) { useEffect(...); }` breaks React's internal hook order! Put the `if` **inside** the `useEffect` instead.
+React ek component ko dubara sirf tab chalata hai jab:
+1. Uski khud ki **state** (`useState`) badle.
+2. Uska **Parent** re-render ho.
+3. Wo koi shared **Context** use kar raha ho aur wo Context badal jaye.
 
 ---
 
-## Self-Test Exercises (With Answer Key)
+## 5.5 Derived State (Double State Mat Banao!)
 
-1. **Q1:** Clicking a button calls `setScore(score + 1)` twice in a row (starting from `0`). What will `score` become?
-2. **Q2:** Why should `clearInterval(id)` be returned inside `useEffect`?
-3. **Q3:** You wrapped `<Child onClick={handleClick} />` in `React.memo`, but `<Child>` still re-renders every time Parent updates unrelated state. Why?
-4. **Q4:** What is wrong with `if (user) { const [age, setAge] = useState(20); }`?
+**Real-Life Example:**
+Agar aapke paas `price = 100` aur `qty = 3` pehle se hai, toh `total` ke liye **alag `useState` mat banao** — seedha `const total = price * qty;` calculate kar lo!
+
+```jsx
+// ✅ Simple, zero bug!
+const [price, setPrice] = useState(100);
+const [qty, setQty] = useState(3);
+const total = price * qty; // Always accurate!
+```
+
+*(Best Practice: Sirf wahi cheez `useState` me rakho jo kisi aur cheez se calculate nahi ho sakti, aur state ko jitna chhota aur local ho sake rakho.)*
+
+---
+
+# Chapter 6: Hooks & Side Effects
+
+---
+
+## 6.1 Rules of Hooks (Bas 2 Pakke Niyam!)
+
+Hooks (`useState`, `useEffect`, `useContext`...) ko use karne ke **2 strict rules**:
+1. **Sirf TOP level par likho!** — `if`, `for`, ya nested function ke andar `useState()` / `useEffect()` **KABHI mat likho!**
+2. **Sirf React Component (ya Custom Hook) me likho!** — Normal JS helper function me mat likho.
+
+*(Kyun? Kyunki React hooks ko unke upar-se-neeche ke order se pehchanta hai!)*
+
+---
+
+## 6.2 Three Most Used Built-in Hooks
+1. **`useState`** → Component ki apni memory (number, text, list).
+2. **`useEffect`** → Bahar ki duniya se kaam (API data, timer, `document.title`).
+3. **`useContext`** → Bina props pass kiye poori app me shared data padhna (Unit VI me aur clear hoga!).
+
+---
+
+## 6.3 `useEffect` (Side Effects, Dependency Array & Cleanup)
+
+**Ye kya hai?**
+Component ka asli kaam screen (JSX) dikhana hai. Uske alawa jo **extra bahari kaam** hota hai — jaise internet se data lana, ghadi (timer) chalana, ya browser tab title badalna — use **Side Effect** kehte hain, aur use **`useEffect`** ke andar likhte hain!
+
+### Dependency Array (Teesra Hissa `[ ]`) — Kab Chalega?
+| Code | Kab Chalta Hai? | Example |
+| :--- | :--- | :--- |
+| `useEffect(() => { ... })` | **Har ek render** ke baad (⚠️ danger: loop!) | Rarely use |
+| `useEffect(() => { ... }, [])` | Sirf **1 baar** jab screen pehli baar khule | Starting API load, timer start |
+| `useEffect(() => { ... }, [search])` | Start me + **jab-jab `search` badle** | Search text badalte hi naya data lao |
+
+### Cleanup (`return () => ...`) — Purana Timer Band Karo!
+**Real-Life Example:** Kamre se bahar jate waqt light/fan band karke jate ho na? Bilkul waise hi, jab component screen se hat jaye, toh chalu timer band karo warna memory waste hogi!
+
+```jsx
+import { useState, useEffect } from "react";
+
+function Timer() {
+  const [sec, setSec] = useState(0);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setSec((prev) => prev + 1); // ✅ prev use kiya!
+    }, 1000);
+
+    // Cleanup function: component band hone par timer rok dega!
+    return () => clearInterval(id);
+  }, []);
+
+  return <p>Seconds: {sec}</p>;
+}
+```
+
+---
+
+## 6.4 Speed Badhane Ke 3 Tools (`useMemo`, `useCallback`, `React.memo`)
+
+**Real-Life Example:**
+Agar teacher aapse 10 second tak `459 × 812` puchhe aur aap solve karke answer copy par likh lo — next time koi wahi sawaal poochhe toh dubara multiply nahi karoge, seedha copy se answer bol doge! Isi ko **Memoization** (answer yaad rakhna) kehte hain!
+
+| Tool | Kya Yaad Rakhta Hai? | Real Use |
+| :--- | :--- | :--- |
+| **`useMemo`** | Kisi **heavy calculation ka answer** | 50,000 items filter/sort bar-bar na karna |
+| **`useCallback`** | Kisi **function ka same reference** | Child ko bheja function bar-bar naya na bane |
+| **`React.memo`** | Poore **child component ka output** | Parent badle par child ke props same hon, toh child skip! |
+
+```jsx
+import { useState, useMemo, useCallback, memo } from "react";
+
+const SaveButton = memo(function SaveButton({ onSave }) {
+  console.log("SaveButton rendered");
+  return <button onClick={onSave}>Save</button>;
+});
+
+function Shop({ items }) {
+  const [dark, setDark] = useState(false);
+
+  // `dark` toggle par heavy filter dubara nahi chalega!
+  const expensiveTotal = useMemo(() => {
+    return items.reduce((sum, x) => sum + x.price, 0);
+  }, [items]);
+
+  // `onSave` same function reference rahega -> SaveButton dubara render nahi hoga!
+  const handleSave = useCallback(() => {
+    alert("Saved!");
+  }, []);
+
+  return (
+    <div>
+      <button onClick={() => setDark(!dark)}>Toggle Theme</button>
+      <p>Total: {expensiveTotal}</p>
+      <SaveButton onSave={handleSave} />
+    </div>
+  );
+}
+```
+*(Tip: Har chhoti line par ye mat lagao — sirf jahan sach me app slow ho wahin use karo!)*
+
+---
+
+## 6.5 Custom Hooks (Apna Khud Ka Helper Hook!)
+
+Agar 2–3 alag components me same `useState + useEffect` logic repeat ho raha hai, toh usse ek naye **`use...`** function me daal do:
+
+```jsx
+// Reusable Custom Hook! (Naam "use" se shuru hona zaroori hai)
+function useCounter(start = 0) {
+  const [count, setCount] = useState(start);
+  const add = () => setCount((c) => c + 1);
+  const reset = () => setCount(start);
+  return { count, add, reset };
+}
+
+// Kisi bhi component me 1 line me use karo:
+function PageA() {
+  const { count, add, reset } = useCounter(10);
+  return <button onClick={add}>Count: {count}</button>;
+}
+```
+*(Note: Custom hook sirf **logic** share karta hai — `PageA` aur `PageB` ka apna alag `count` hoga!)*
+
+---
+
+## 6.6 3 Common Galtiyan (Pitfalls)
+1. **`useEffect` me infinite loop:** Array `[ ]` bhool kar andar `setCount(count + 1)` likh dena!
+2. **Stale Closure (purani value chipak jaana):** Timer ke andar `setSec(sec + 1)` likhna — hamesha `setSec(prev => prev + 1)` likho!
+3. **`if` ke andar hook likhna:** `if (show) { useState(0); }` ❌ — hamesha top par rakho!
+
+---
+
+## Self-Test (Check Karo Kitna Samajh Aaya!)
+
+1. **Q1:** `count` abhi `0` hai. Ek click me `setCount(count + 1)` do baar likha — final `count` kya hoga?
+2. **Q2:** `useEffect(() => { ... }, [])` kitni baar chalega?
+3. **Q3:** `useMemo` aur `useCallback` me 1-line farq kya hai?
 
 <details>
-<summary>Click to Reveal Answer Key</summary>
+<summary>Click karke Answer Dekho</summary>
 
-1. **`1`** (not `2`), because both calls read the same current snapshot `0 + 1`. Use `setScore(prev => prev + 1)` twice to get `2`!
-2. To **clean up** the timer when the component unmounts or before the effect re-runs, preventing memory leaks and updates on unmounted components.
-3. Because without `useCallback`, `handleClick` is recreated as a **brand-new function reference** on every parent render, so `React.memo` sees `oldProps.onClick !== newProps.onClick` and re-renders `<Child>`.
-4. It violates the **Rules of Hooks** ("Only call hooks at the top level"). Calling hooks conditionally shifts React's internal hook array order and crashes!
+1. **`1`!** Kyunki dono purani snapshot `0` padhti hain. `2` chahiye toh `setCount(prev => prev + 1)` use karo!
+2. Sirf **1 baar** jab component pehli baar screen par aayega.
+3. `useMemo` **answer/value** yaad rakhta hai; `useCallback` **function** yaad rakhta hai.
 
 </details>
 
 ---
 
-## Exam / Viva Quick Question Bank
+## Exam / Viva Quick Answers
 
-1. **Q: Explain React State Batching.**
-   - **Ans:** Automatic batching groups multiple `useState` updates triggered inside an event handler, promise, or timeout into a single re-render pass for better performance.
-2. **Q: Differentiate between `useMemo` and `useCallback`.**
-   - **Ans:** `useMemo` caches the **return value** of an expensive computation (`useMemo(() => compute(), [deps])`), whereas `useCallback` caches the **function reference** itself (`useCallback(fn, [deps])`).
-3. **Q: What are the Rules of Hooks?**
-   - **Ans:** (1) Call hooks only at the top level of a component/custom hook (never inside loops, conditions, or nested functions). (2) Call hooks only inside React functional components or custom hooks.
-4. **Q: What is a Stale Closure in `useEffect` and how do you fix it?**
-   - **Ans:** When an effect or timer captures an outdated variable value from an earlier render because it isn't listed in the dependency array. Fix it by adding the missing dependency or using the functional state updater `setState(prev => ...)`.
+1. **What is Automatic Batching?** — Grouping multiple `useState` calls inside an event/promise into one single re-render for performance.
+2. **Rules of Hooks?** — (1) Call only at the top level (never in `if`/`for`). (2) Call only inside React components or custom hooks.
+3. **Why use cleanup in `useEffect`?** — To stop timers/event listeners/requests when a component unmounts, preventing memory leaks.
+4. **Difference between `useMemo` and `useCallback`?** — `useMemo` caches a computed value; `useCallback` caches a function reference.

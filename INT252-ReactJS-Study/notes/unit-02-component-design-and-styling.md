@@ -1,291 +1,257 @@
-# Unit II: Component Design & Styling in React
+# Unit II: Component Design & Styling in React (Bilkul Zero Se!)
 
+> **Is Unit me kya seekhoge?**
+> 1. Reusable UI boxes (**Components**) kaise banayein aur data (**Props**) kaise bhejein (Chapter 3)
+> 2. **Tailwind CSS** se sundar & mobile-friendly design kaise banayein + **Accessibility** (Chapter 4)
+> **Practical:** Practical 3 & Practical 4
 > **Course Outcome (CO2):** Build reusable React functional components using JSX and props.
-> **Syllabus Coverage:**
-> - **Chapter 3 — Component Design:** Functional Components, Props-Driven Reusability, Composition Patterns, Reusable Abstractions, Conditional Rendering, Lifting State Up, Component Responsibility Boundaries
-> - **Chapter 4 — Styling in React:** Styling Approaches, Tailwind CSS Fundamentals, Utility-First Methodology, Responsive Breakpoints, Reusable UI Patterns, Accessibility (a11y) & Semantic HTML
-> - **Practicals Covered:** Practical 3 & Practical 4
 
 ---
 
-# Chapter 3: Component Design
+# Chapter 3: Component Design (UI Ke Reusable Boxes Banana)
 
-## 3.1 Functional Components & Props-Driven Reusability
+---
 
-### Simple English
-A **Functional Component** is a plain JavaScript function starting with a **Capital Letter** (e.g., `CourseCard`, NOT `courseCard`) that accepts a `props` object and returns JSX.
-**Props (Properties)** are inputs passed from a parent component to a child component — just like function parameters!
+## 3.1 Functional Components & Props
 
-### Golden Rule of Props: Read-Only (Immutable!)
-Child component **kabhi bhi** apne `props` ko change (`props.title = "New"`) nahi kar sakta! Props sirf **top-to-bottom (Parent → Child)** flow karte hain (**Unidirectional Data Flow**).
+**Ye kya hai?**
+- **Component** = Ek chhota JS function (naam hamesha **Capital letter** se!) jo screen ka ek tukda return karta hai.
+- **Props** = Parent box se Child box ko bheja gaya data (jaise kisi card ka naam aur price!).
 
+**Real-Life Example:**
+Ek **Visiting Card Printer** socho! Design (Component) 1 hi hota hai — bas alag-alag logon ka **Naam & Phone (Props)** daal kar 100 alag cards print kar lete ho!
+
+**Chhota Code:**
 ```jsx
-// Reusable Card with destructured props + default parameter!
-function CourseCard({ code, title, credits = 3, isLab = false }) {
+function StudentCard({ name, marks = 0 }) {
   return (
-    <div className="rounded-lg border p-4">
-      <span>{code}</span>
-      <h3>{title}</h3>
-      <p>Credits: {credits} {isLab ? "(Includes Lab)" : ""}</p>
+    <div>
+      <h3>{name}</h3>
+      <p>Marks: {marks}</p>
     </div>
   );
 }
 
-// Reusing the same component with different data:
+// Ek hi component ko 2 baar alag data ke saath use kiya!
 function App() {
   return (
-    <>
-      <CourseCard code="INT252" title="ReactJS Web Apps" isLab={true} />
-      <CourseCard code="INT257" title="Next.js Development" credits={4} />
-    </>
-  );
-}
-```
-
----
-
-## 3.2 Component Composition Patterns (`children` & Slots)
-
-### Hinglish Analogy: Empty Photo Frame (`children`)
-Socho aap ek `<Modal>` ya `<Card>` component bana rahe ho jiske andar kabhi Login Form aayega, kabhi Warning Text, aur kabhi Image! Har cheez ke liye 50 props banane ke bajay React aapko automatic **`children`** prop deta hai:
-
-```jsx
-// 1. Children Composition (Wrapper Frame)
-function AlertBox({ type = "info", children }) {
-  const styles = type === "danger" ? "border-red-400 bg-red-50" : "border-blue-400 bg-blue-50";
-  return <div className={`rounded-lg border p-4 ${styles}`}>{children}</div>;
-}
-
-// Usage: Jo bhi opening/closing tag ke beech likhoge, wo `children` ban jata hai!
-<AlertBox type="danger">
-  <strong>Warning!</strong> Please save your work before closing.
-</AlertBox>
-```
-
-### 2. Named Slots Pattern (Passing JSX as Props)
-Jab wrapper me 2–3 alag areas hon (jaise `header` aur `footer`):
-```jsx
-function PageShell({ header, sidebar, children }) {
-  return (
     <div>
-      <header>{header}</header>
-      <div className="flex">
-        <aside>{sidebar}</aside>
-        <main>{children}</main>
-      </div>
+      <StudentCard name="Riya" marks={92} />
+      <StudentCard name="Amit" />
     </div>
   );
 }
 ```
 
-### 3. Specialization Pattern
-Ek generic component ko wrap karke specific variant banana (e.g., `<PrimaryButton>` wrapping `<Button variant="primary" />`) — ye Inheritance se better hai! *(React prefers **Composition over Inheritance**.)*
+**Screen Par Kya Dikhega?**
+- **Riya** — Marks: 92
+- **Amit** — Marks: 0 *(default value lag gayi!)*
+
+**Golden Rule:** Child component apne `props` ko badal **nahi** sakta! Props sirf upar se neeche (Parent → Child) jaate hain.
 
 ---
 
-## 3.3 Conditional Rendering Strategies
+## 3.2 Component Composition (`children` & Slots)
 
-UI ko condition ke hisaab se alag dikhane ke **4 clean tareeke**:
+**Ye kya hai?**
+Ek box ke andar **doosra kuch bhi HTML/Component** fit kar dena!
 
-1. **Early Return (`if` statement):** Guard clauses ke liye best (e.g. Loading / Empty / Error state):
-   ```jsx
-   function UserProfile({ user }) {
-     if (!user) return <p>Please log in first.</p>;
-     return <h2>Welcome, {user.name}!</h2>;
-   }
-   ```
-2. **Ternary Operator (`condition ? A : B`):** Jab 2 options me se ek dikhana ho:
-   ```jsx
-   <span>{isOnline ? "🟢 Online" : "🔴 Offline"}</span>
-   ```
-3. **Logical AND (`condition && <Component />`):** Jab condition true ho tabhi dikhana ho, warna kuch nahi:
-   ```jsx
-   {hasUnread && <span className="badge">New!</span>}
-   ```
-   > **Classic React Trap (`0 && ...`):** Agar `items.length` `0` hai aur aap `{items.length && <List />}` likhoge, toh screen par **`0`** print ho jayega! Hamesha boolean banao: `{items.length > 0 && <List />}`.
-4. **Object / Lookup Map (Cleanest for 3+ statuses!):**
-   ```jsx
-   const statusBadges = {
-     pending: <span className="text-amber-600">Pending</span>,
-     approved: <span className="text-green-600">Approved</span>,
-     rejected: <span className="text-red-600">Rejected</span>,
-   };
-   return statusBadges[status] || <span>Unknown</span>;
-   ```
+**Real-Life Example:**
+Aapne ek **Photo Frame (`<Box>`)** banaya. Ab uske andar kisi din family photo daal do, kisi din warning text, aur kisi din login form!
 
----
-
-## 3.4 Lifting State Up in Component Hierarchies
-
-### Simple English
-When **two sibling components** need to share or stay in sync with the same data, move (`lift`) that state up to their **nearest common parent** component, and pass the value + setter function down via props!
-
-### Hinglish Analogy: Shared TV Remote
-Do bhai (`Sibling A` aur `Sibling B`) ek hi TV dekh rahe hain. Agar dono apna alag temperature/channel state rakhenge toh sync nahi hoga! Isliye state ko **Papa (`Parent`)** ke paas rakhte hain — Papa dono ko current channel (`prop`) aur change karne ka function (`onChange`) de dete hain.
-
+**Chhota Code:**
 ```jsx
-function TemperatureInput({ label, value, onChange }) {
-  return (
-    <label className="block">
-      {label}: <input value={value} onChange={(e) => onChange(e.target.value)} />
-    </label>
-  );
+// Wrapper box (`children` automatic prop hota hai!)
+function Box({ children }) {
+  return <div style={{ border: "2px solid blue", padding: "12px" }}>{children}</div>;
 }
 
-// Nearest Common Parent holds the shared state!
-export default function Converter() {
-  const [celsius, setCelsius] = useState("");
-  const fahrenheit = celsius === "" ? "" : ((Number(celsius) * 9) / 5 + 32).toFixed(1);
+// Use karte waqt tag ke beech jo likhoge wahi `children` ban jayega!
+<Box>
+  <h3>Hello!</h3>
+  <p>Main Box ke andar hoon.</p>
+</Box>
+```
 
-  return (
-    <div>
-      <TemperatureInput label="Celsius" value={celsius} onChange={setCelsius} />
-      <p>Fahrenheit: {fahrenheit || "--"} °F</p>
-    </div>
-  );
+*(Named Slots: Agar 2–3 alag jagah hon jaise header aur footer, toh `<Page header={<Navbar />} footer={<Footer />} />` ki tarah props me JSX bhej dete hain!)*
+*(Reusable Abstraction: Generic `<Button>` bana kar usse `<DangerButton>` banana — React me inheritance ke bajay aise **Composition** use karte hain!)*
+
+---
+
+## 3.3 Conditional Rendering (Shart Ke Hisaab Se Screen Dikhana)
+
+**Ye kya hai?**
+Condition true ho toh ek cheez dikhao, false ho toh doosri!
+
+**4 Easy Tareeke:**
+```jsx
+// 1. Early return (`if`) — best jab page loading ya khali ho!
+if (!isLoggedIn) {
+  return <p>Pehle login karo!</p>;
 }
+
+// 2. Ternary (`? :`) — 2 me se 1 choose karo:
+<p>{isOnline ? "Online" : "Offline"}</p>
+
+// 3. `&&` — sirf true hone par dikhao:
+{hasNewMsg && <span>New Message!</span>}
+
+// 4. Lookup Object — jab 3 ya zyada options hon:
+const colors = { pass: "green", fail: "red", wait: "orange" };
+<p style={{ color: colors[status] }}>{status}</p>
+```
+
+**Badi Galti Jo Beginners Karte Hain:**
+```jsx
+const count = 0;
+{count && <p>You have messages</p>}     // ❌ Screen par `0` print ho jayega!
+{count > 0 && <p>You have messages</p>} // ✅ Bilkul safe! Kuch nahi dikhega
 ```
 
 ---
 
-## 3.5 Component Responsibility Boundaries
+## 3.4 Lifting State Up (Do Bhaiyon Ko Ek Data Share Karana)
 
-Ek clean component design ka **Single Responsibility Principle**:
-- **Presentational (UI) Components:** Sirf props lekar sundar UI render karte hain (e.g., `<Button>`, `<CourseCard>`). Ye API calls ya business logic se free rehte hain -> highly reusable!
-- **Container / Feature Components:** State manage karte hain, data fetch karte hain, aur Presentational components ko data pass karte hain (e.g., `<CourseDashboard>`).
-- **Rule of Thumb:** Agar ek component 200+ lines ka ho raha hai aur UI + API + Validation sab ek hi file me hai, toh use chhote focused components aur custom hooks me tod do!
+**Real-Life Example:**
+Do bhai (`Box A` aur `Box B`) alag-alag room me baithe hain. Agar dono ko ek hi TV channel dekhna hai, toh remote **Papa (Parent)** ke paas rakho! Papa dono ko bata denge ki kaunsa channel chal raha hai!
 
----
+```jsx
+// 1. Child input — apni state nahi rakhta, Papa se leta hai!
+function NameBox({ name, onNameChange }) {
+  return <input value={name} onChange={(e) => onNameChange(e.target.value)} />;
+}
 
-# Chapter 4: Styling in React
+// 2. Papa (Common Parent) — shared state YAHAN rakhi hai!
+function ParentApp() {
+  const [name, setName] = useState("Riya");
 
-## 4.1 Styling Approaches in React (Comparison)
-
-| Approach | How It Works | Pros | Cons |
-| :--- | :--- | :--- | :--- |
-| **Plain CSS (`App.css`)** | Normal CSS files imported in JSX | Zero learning curve | Global class name collisions (`.card` clashes!) |
-| **CSS Modules (`Button.module.css`)** | Scopes class names automatically (`Button_btn__x9a`) | No name clashes! | Switching back-and-forth between CSS & JSX files |
-| **Inline Styles (`style={{ color: "red" }}`)** | JS object passed to `style` | Good for truly dynamic values (e.g. progress `width: ${pct}%`) | No `:hover`, `@media` queries, or pseudo-classes! |
-| **CSS-in-JS (Styled Components / Emotion)** | CSS inside JS template literals | Dynamic props styling | Runtime performance overhead |
-| **Tailwind CSS (Utility-First)** | Ready-made utility classes directly in `className` | Super fast development, consistent design, tiny final CSS! | Long `className` strings initially |
-
----
-
-## 4.2 Tailwind CSS Fundamentals & Utility-First Methodology
-
-### What is Utility-First?
-Purane CSS (**BEM** — *ek naming style jisme `.primary-card__title--large` jaise lambe class names banate the*) me aap alag `.css` file me 15 lines likhte the. **Tailwind CSS** me har utility class ek exact CSS property hoti hai:
-- Spacing: `p-4` (`padding: 1rem`), `m-2` (`margin: 0.5rem`), `gap-4`
-- Layout: `flex`, `items-center`, `justify-between`, `grid`, `grid-cols-3`
-- Typography: `text-xl`, `font-bold`, `text-slate-800`
-- Borders & Visuals: `rounded-xl`, `border`, `border-slate-200`, `shadow-sm`, `bg-blue-600`, `hover:bg-blue-700`
-
-### Setup with Vite (Tailwind v4)
-1. `npm install -D tailwindcss @tailwindcss/vite`
-2. Add `tailwindcss()` plugin in `vite.config.js`.
-3. Add `@import "tailwindcss";` at the top of `src/index.css`.
+  return (
+    <div>
+      <NameBox name={name} onNameChange={setName} />
+      <p>Hello, {name}!</p> {/* Input badla -> Ye text bhi saath badla! */}
+    </div>
+  );
+}
+```
+**Bas itna yaad rakho:** Jab 2 sibling components ko same data chahiye → data ko unke nearest **Parent** me upar utha (lift) do!
 
 ---
 
-## 4.3 Responsive Design Using Tailwind Breakpoints
+## 3.5 Component Responsibility Boundaries (Code Saaf Rakhna)
 
-Tailwind **Mobile-First** hota hai! Matlab:
-- Bina prefix wali class (`grid-cols-1`) **mobile (0px+)** ke liye hoti hai.
-- Prefix wali classes **minimum screen width aur usse badi screens** par apply hoti hain:
+Ek hi file me 300 lines mat likho! Kaam baant do:
+1. **UI (Presentational) Component:** Sirf props lekar sundar box dikhaye (jaise `<StudentCard />`).
+2. **Logic / Feature Component:** Data lana, buttons handle karna, aur state rakhna (jaise `<StudentDashboard />`).
 
-| Prefix | Min Width | Typical Device |
+---
+
+# Chapter 4: Styling in React (Website Ko Sundar Banana)
+
+---
+
+## 4.1 React Me Design (CSS) Lagane Ke 5 Tareeke
+
+| Tareeka | Simple Matlab | Best Kab? |
 | :--- | :--- | :--- |
-| *(none)* | `0px+` | Mobile phone (Default) |
-| `sm:` | `640px+` | Large phones |
-| `md:` | `768px+` | Tablets |
-| `lg:` | `1024px+` | Laptops |
-| `xl:` | `1280px+` | Desktops |
+| **Plain CSS (`App.css`)** | Normal `.css` file import karo | Chhota app (par class naam takra sakte hain!) |
+| **CSS Modules (`Box.module.css`)** | Class naam sirf usi component me kaam karta hai | Medium apps (no clash!) |
+| **Inline Style (`style={{ color: "red" }}`)** | JS object seedha tag par | Jab width/color number dynamically badle (e.g., progress bar) |
+| **CSS-in-JS (Styled Components)** | JS file ke andar CSS likhna | Older projects (thoda slow overhead) |
+| **Tailwind CSS** | Chhote ready-made classes seedha `className` me | **Modern apps (Sabse fast & popular!)** |
+
+---
+
+## 4.2 Tailwind CSS & Utility-First (Shortcut Design!)
+
+**Real-Life Example:**
+Alag CSS file me jaakar `.blueButton { background: blue; color: white; padding: 8px; }` likhne ke bajay seedha button par chhote stickers (utility classes) chipka do:
 
 ```jsx
-// Mobile par 1 column, Tablet par 2 columns, Laptop par 3 columns!
+<button className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+  Save
+</button>
+```
+
+**Common Stickers (Yaad Ho Jayenge Turant!):**
+- `p-4` = andar ki jagah (padding) | `m-4` = bahar ki jagah (margin)
+- `flex items-center justify-between` = cheezein 1 line me barabar gap se rakho
+- `text-xl font-bold` = bada mota text
+- `bg-blue-600 text-white` = neela background, safed text
+- `rounded-lg shadow-sm border` = gol kone, halka shadow, border
+
+**Vite Setup:** `npm install -D tailwindcss @tailwindcss/vite` → `vite.config.js` me `tailwindcss()` add karo → `index.css` me `@import "tailwindcss";` likho!
+
+---
+
+## 4.3 Responsive Design (Mobile + Tablet + Laptop Sab Par Sundar!)
+
+Tailwind **Mobile-First** hota hai (pehle phone ke liye likho, phir badi screen ke liye prefix lagao):
+- Bina prefix = **Mobile** (sabse chhoti screen)
+- `md:` = **Tablet** (768px+)
+- `lg:` = **Laptop** (1024px+)
+
+```jsx
+{/* Mobile me 1 column, Tablet me 2, Laptop me 3! */}
 <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-  {courses.map((c) => <CourseCard key={c.id} {...c} />)}
+  <Card />
+  <Card />
+  <Card />
 </div>
 ```
 
 ---
 
-## 4.4 Reusable UI Styling Patterns
+## 4.4 Reusable UI Styling Pattern (Button Variants)
 
-Jab ek `<Button>` ke multiple variants (`primary`, `outline`, `danger`) chahiye hon, toh **variant lookup object** pattern sabse clean hota hai:
-
+Agar blue, red, aur outline buttons chahiye, toh 3 alag components mat banao — 1 `<Button>` banao:
 ```jsx
-const variants = {
-  primary: "bg-blue-600 text-white hover:bg-blue-700",
-  outline: "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50",
-  danger: "bg-red-600 text-white hover:bg-red-700",
-};
-
-export function Button({ variant = "primary", className = "", children, ...rest }) {
-  return (
-    <button
-      className={`rounded-lg px-4 py-2 text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 ${variants[variant]} ${className}`}
-      {...rest}
-    >
-      {children}
-    </button>
-  );
+function Button({ color = "blue", children }) {
+  const styles = {
+    blue: "bg-blue-600 text-white",
+    red: "bg-red-600 text-white",
+  };
+  return <button className={`px-4 py-2 rounded-lg ${styles[color]}`}>{children}</button>;
 }
+
+// Use:
+<Button color="blue">Save</Button>
+<Button color="red">Delete</Button>
 ```
-*(Pro Tip: Large apps me **`clsx`** aur **`tailwind-merge`** use karte hain taaki conflicting classes like `bg-blue-600 bg-red-600` cleanly merge ho jayein!)*
 
 ---
 
-## 4.5 Accessibility (a11y) & Semantic HTML in React
+## 4.5 Accessibility (a11y) & Semantic HTML (Sabke Liye Website!)
 
-**Accessibility (a11y)** ka matlab hai aapki website har user use kar sake — including screen-reader users aur keyboard-only users (`Tab` / `Enter` keys)!
+Kuch users mouse nahi sirf keyboard (`Tab`, `Enter`) use karte hain, aur kuch users screen-reader (jo page bol kar sunata hai) use karte hain.
 
-### Semantic HTML & Accessibility Checklist
-1. **Use Real `<button>` for Clicks, `<a href>` for Links!**
-   - **BAD:** `<div onClick={handleSave}>Save</div>` → Keyboard `Tab` se focus nahi hoga, `Enter` press par nahi chalega, aur screen reader ise button nahi samjhega!
-   - **GOOD:** `<button type="button" onClick={handleSave}>Save</button>`.
-2. **Use Semantic Landmarks:** `<header>`, `<nav>`, `<main>`, `<section>`, `<article>`, `<footer>` (har cheez ko `<div>` mat banao!).
-3. **Meaningful `alt` Text:** `<img src="/chart.png" alt="Student attendance bar chart" />`.
-4. **Visible Focus Rings:** Keyboard users ko dikhna chahiye focus kahan hai (`focus:ring-2`). Never write `outline: none` without adding a replacement focus ring!
-5. **`aria-*` Attributes:** Jab icon-only button ho (sirf ❌ icon), toh screen reader ke liye `aria-label="Close modal"` zaroor lagao!
+**Bas Ye 4 Golden Habits Apnao:**
+1. Click ke liye `<div onClick>` **nahi**, asli **`<button>`** use karo!
+2. Sahi HTML tags use karo (**Semantic HTML**): `<header>`, `<nav>`, `<main>`, `<section>`, `<footer>`.
+3. Har image par clear **`alt="Student chart"`** likho.
+4. Sirf icon (jaise ❌) wale button par **`aria-label="Close"`** likho taaki screen-reader bol sake!
 
 ---
 
-## Common Mistakes & Debugging Traps
+## Self-Test (Check Karo Kitna Samajh Aaya!)
 
-1. **Lowercase component name (`function card()`):** React treats lowercase tags as HTML tags (`<card>`), not your component! Always use PascalCase (`Card`).
-2. **Mutating props inside child component:** Leads to crashes or unpredictable bugs — treat props as read-only!
-3. **`{count && <Badge />}` when `count === 0`:** Renders `"0"` on screen instead of nothing. Use `{count > 0 && <Badge />}`.
-4. **Forgetting mobile-first order in Tailwind:** Writing `md:p-2 p-6` makes mobile `p-6` and desktop `p-2` (that works), whereas putting `md:hidden block` hides on desktop — always think "mobile default, then `md:`, `lg:` overrides".
-
----
-
-## Self-Test Exercises (With Answer Key)
-
-1. **Q1:** Two sibling components `<FilterBar />` and `<ProductGrid />` need the same `searchText` value. Where should `useState` live?
-2. **Q2:** Why does `<div onClick={openMenu}>Menu</div>` fail accessibility standards?
-3. **Q3:** What does `<div className="p-2 md:p-6 lg:p-10">` apply on a `1200px` wide laptop screen?
-4. **Q4:** Fix this JSX bug so nothing renders when `notifications` is `0`: `{notifications && <Alert count={notifications} />}`
+1. **Q1:** `function card()` likhne se React component kaam karega kya? Kyun?
+2. **Q2:** Do sibling boxes ko ek hi search text share karna hai — `useState` kahan rakhein?
+3. **Q3:** `className="grid-cols-1 md:grid-cols-2"` me phone par kitne columns dikhenge?
 
 <details>
-<summary>Click to Reveal Answer Key</summary>
+<summary>Click karke Answer Dekho</summary>
 
-1. Lift the state up to their **nearest common parent** component (e.g., `<ProductPage />`) and pass `searchText` + `setSearchText` via props!
-2. A `<div>` is not keyboard-focusable (`Tab`), does not trigger on `Enter`/`Space`, and screen readers don't announce it as interactive. Use `<button type="button">` instead.
-3. **`p-10`** — because `lg:` applies at `1024px+` and overrides `md:` (`768px+`) and base (`p-2`).
-4. `{notifications > 0 && <Alert count={notifications} />}` (or `{Boolean(notifications) && ...}`).
+1. **Nahi!** Component naam hamesha **Capital letter** se shuru hona chahiye (`function Card()`).
+2. Unke **common Parent** component me (Lifting State Up)!
+3. **1 column** (kyunki `md:` sirf 768px+ screens par lagta hai).
 
 </details>
 
 ---
 
-## Exam / Viva Quick Question Bank
+## Exam / Viva Quick Answers
 
-1. **Q: What is "Lifting State Up" in React?**
-   - **Ans:** Moving shared state from child components up to their closest common ancestor so multiple siblings can stay synchronized via props and callback handlers.
-2. **Q: Explain Component Composition vs Inheritance.**
-   - **Ans:** React recommends Composition — combining specialized components using `children` and JSX props rather than extending classes (`extends`) — because it is simpler, more flexible, and avoids rigid parent-child coupling.
-3. **Q: What is Utility-First CSS (Tailwind CSS)?**
-   - **Ans:** A styling methodology where small, single-purpose utility classes (`flex`, `p-4`, `text-blue-600`) are composed directly in markup instead of writing custom CSS class rules in separate stylesheets.
-4. **Q: Why is Semantic HTML important in React?**
-   - **Ans:** Tags like `<nav>`, `<main>`, `<button>`, and `<label>` provide built-in keyboard behavior, screen-reader accessibility, and clearer SEO structure compared to generic `<div>` tags.
+1. **What are Props?** — Read-only inputs passed from parent to child components to make components reusable.
+2. **What is the `children` prop?** — A built-in prop containing whatever JSX is placed between a component's opening and closing tags (`<Card>...</Card>`).
+3. **What is Lifting State Up?** — Moving shared state up to the closest common parent so sibling components stay synchronized via props.
+4. **Why use `<button>` instead of `<div onClick>`?** — `<button>` has built-in keyboard focus (`Tab`), `Enter`/`Space` activation, and screen-reader accessibility.
