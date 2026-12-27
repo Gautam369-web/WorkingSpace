@@ -1,257 +1,120 @@
-# Unit II: Component Design & Styling in React (Bilkul Zero Se!)
+# Unit II: Component Design & Styling (Visual Notes)
 
-> **Is Unit me kya seekhoge?**
-> 1. Reusable UI boxes (**Components**) kaise banayein aur data (**Props**) kaise bhejein (Chapter 3)
-> 2. **Tailwind CSS** se sundar & mobile-friendly design kaise banayein + **Accessibility** (Chapter 4)
-> **Practical:** Practical 3 & Practical 4
-> **Course Outcome (CO2):** Build reusable React functional components using JSX and props.
+> **CO2** • **Practicals:** P3 & P4
+
+```mermaid
+flowchart TD
+  P["Parent (Shared State)"] --> C1["Card (Props: Pizza)"]
+  P --> C2["Card (Props: Burger)"]
+  P --> C3["Card (Props: Chai)"]
+```
 
 ---
 
-# Chapter 3: Component Design (UI Ke Reusable Boxes Banana)
+## Part A: Component Design
 
----
-
-## 3.1 Functional Components & Props
-
-**Ye kya hai?**
-- **Component** = Ek chhota JS function (naam hamesha **Capital letter** se!) jo screen ka ek tukda return karta hai.
-- **Props** = Parent box se Child box ko bheja gaya data (jaise kisi card ka naam aur price!).
-
-**Real-Life Example:**
-Ek **Visiting Card Printer** socho! Design (Component) 1 hi hota hai — bas alag-alag logon ka **Naam & Phone (Props)** daal kar 100 alag cards print kar lete ho!
-
-**Chhota Code:**
+### 1. Functional Components & Props
+- **EN:** Capitalized JS function returning JSX. Props are read-only Parent → Child inputs.
+- **Hinglish:** 1 card design, alag **props** daal ke 100 cards banao! Child props badal nahi sakta.
 ```jsx
-function StudentCard({ name, marks = 0 }) {
-  return (
-    <div>
-      <h3>{name}</h3>
-      <p>Marks: {marks}</p>
-    </div>
-  );
-}
-
-// Ek hi component ko 2 baar alag data ke saath use kiya!
-function App() {
-  return (
-    <div>
-      <StudentCard name="Riya" marks={92} />
-      <StudentCard name="Amit" />
-    </div>
-  );
+function Card({ title, price = 0 }) {
+  return <div><h3>{title}</h3><p>₹{price}</p></div>;
 }
 ```
 
-**Screen Par Kya Dikhega?**
-- **Riya** — Marks: 92
-- **Amit** — Marks: 0 *(default value lag gayi!)*
-
-**Golden Rule:** Child component apne `props` ko badal **nahi** sakta! Props sirf upar se neeche (Parent → Child) jaate hain.
-
----
-
-## 3.2 Component Composition (`children` & Slots)
-
-**Ye kya hai?**
-Ek box ke andar **doosra kuch bhi HTML/Component** fit kar dena!
-
-**Real-Life Example:**
-Aapne ek **Photo Frame (`<Box>`)** banaya. Ab uske andar kisi din family photo daal do, kisi din warning text, aur kisi din login form!
-
-**Chhota Code:**
+### 2. Composition (`children` & Slots)
+- **EN:** Pass any JSX inside `<Box>...</Box>` or as named props (`header={...}`).
+- **Hinglish:** Photo frame (`<Box>`) ke andar kuch bhi fit kar do! (Composition > Inheritance.)
 ```jsx
-// Wrapper box (`children` automatic prop hota hai!)
 function Box({ children }) {
-  return <div style={{ border: "2px solid blue", padding: "12px" }}>{children}</div>;
-}
-
-// Use karte waqt tag ke beech jo likhoge wahi `children` ban jayega!
-<Box>
-  <h3>Hello!</h3>
-  <p>Main Box ke andar hoon.</p>
-</Box>
-```
-
-*(Named Slots: Agar 2–3 alag jagah hon jaise header aur footer, toh `<Page header={<Navbar />} footer={<Footer />} />` ki tarah props me JSX bhej dete hain!)*
-*(Reusable Abstraction: Generic `<Button>` bana kar usse `<DangerButton>` banana — React me inheritance ke bajay aise **Composition** use karte hain!)*
-
----
-
-## 3.3 Conditional Rendering (Shart Ke Hisaab Se Screen Dikhana)
-
-**Ye kya hai?**
-Condition true ho toh ek cheez dikhao, false ho toh doosri!
-
-**4 Easy Tareeke:**
-```jsx
-// 1. Early return (`if`) — best jab page loading ya khali ho!
-if (!isLoggedIn) {
-  return <p>Pehle login karo!</p>;
-}
-
-// 2. Ternary (`? :`) — 2 me se 1 choose karo:
-<p>{isOnline ? "Online" : "Offline"}</p>
-
-// 3. `&&` — sirf true hone par dikhao:
-{hasNewMsg && <span>New Message!</span>}
-
-// 4. Lookup Object — jab 3 ya zyada options hon:
-const colors = { pass: "green", fail: "red", wait: "orange" };
-<p style={{ color: colors[status] }}>{status}</p>
-```
-
-**Badi Galti Jo Beginners Karte Hain:**
-```jsx
-const count = 0;
-{count && <p>You have messages</p>}     // ❌ Screen par `0` print ho jayega!
-{count > 0 && <p>You have messages</p>} // ✅ Bilkul safe! Kuch nahi dikhega
-```
-
----
-
-## 3.4 Lifting State Up (Do Bhaiyon Ko Ek Data Share Karana)
-
-**Real-Life Example:**
-Do bhai (`Box A` aur `Box B`) alag-alag room me baithe hain. Agar dono ko ek hi TV channel dekhna hai, toh remote **Papa (Parent)** ke paas rakho! Papa dono ko bata denge ki kaunsa channel chal raha hai!
-
-```jsx
-// 1. Child input — apni state nahi rakhta, Papa se leta hai!
-function NameBox({ name, onNameChange }) {
-  return <input value={name} onChange={(e) => onNameChange(e.target.value)} />;
-}
-
-// 2. Papa (Common Parent) — shared state YAHAN rakhi hai!
-function ParentApp() {
-  const [name, setName] = useState("Riya");
-
-  return (
-    <div>
-      <NameBox name={name} onNameChange={setName} />
-      <p>Hello, {name}!</p> {/* Input badla -> Ye text bhi saath badla! */}
-    </div>
-  );
+  return <div className="border p-4">{children}</div>;
 }
 ```
-**Bas itna yaad rakho:** Jab 2 sibling components ko same data chahiye → data ko unke nearest **Parent** me upar utha (lift) do!
 
----
+### 3. Conditional Rendering (4 Ways)
 
-## 3.5 Component Responsibility Boundaries (Code Saaf Rakhna)
-
-Ek hi file me 300 lines mat likho! Kaam baant do:
-1. **UI (Presentational) Component:** Sirf props lekar sundar box dikhaye (jaise `<StudentCard />`).
-2. **Logic / Feature Component:** Data lana, buttons handle karna, aur state rakhna (jaise `<StudentDashboard />`).
-
----
-
-# Chapter 4: Styling in React (Website Ko Sundar Banana)
-
----
-
-## 4.1 React Me Design (CSS) Lagane Ke 5 Tareeke
-
-| Tareeka | Simple Matlab | Best Kab? |
+| Way | Syntax | Use When |
 | :--- | :--- | :--- |
-| **Plain CSS (`App.css`)** | Normal `.css` file import karo | Chhota app (par class naam takra sakte hain!) |
-| **CSS Modules (`Box.module.css`)** | Class naam sirf usi component me kaam karta hai | Medium apps (no clash!) |
-| **Inline Style (`style={{ color: "red" }}`)** | JS object seedha tag par | Jab width/color number dynamically badle (e.g., progress bar) |
-| **CSS-in-JS (Styled Components)** | JS file ke andar CSS likhna | Older projects (thoda slow overhead) |
-| **Tailwind CSS** | Chhote ready-made classes seedha `className` me | **Modern apps (Sabse fast & popular!)** |
+| Early `if` | `if (!user) return <Login />;` | Loading / Empty / Guard |
+| Ternary | `ok ? "Yes" : "No"` | 2 options |
+| `&&` | `count > 0 && <Badge />` | Show or nothing |
+| Map object | `colors[status]` | 3+ statuses |
 
----
-
-## 4.2 Tailwind CSS & Utility-First (Shortcut Design!)
-
-**Real-Life Example:**
-Alag CSS file me jaakar `.blueButton { background: blue; color: white; padding: 8px; }` likhne ke bajay seedha button par chhote stickers (utility classes) chipka do:
-
-```jsx
-<button className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
-  Save
-</button>
+### 4. Lifting State Up
+- **EN:** Move shared state to the nearest common **Parent** of two sibling components.
+- **Hinglish:** Do bhaiyon ka shared TV remote **Papa (Parent)** ke paas rakho!
+```mermaid
+flowchart LR
+  S1["Sibling A (Input)"] -- "onChange" --> Par["Parent (useState)"]
+  Par -- "value prop" --> S2["Sibling B (Display)"]
 ```
 
-**Common Stickers (Yaad Ho Jayenge Turant!):**
-- `p-4` = andar ki jagah (padding) | `m-4` = bahar ki jagah (margin)
-- `flex items-center justify-between` = cheezein 1 line me barabar gap se rakho
-- `text-xl font-bold` = bada mota text
-- `bg-blue-600 text-white` = neela background, safed text
-- `rounded-lg shadow-sm border` = gol kone, halka shadow, border
-
-**Vite Setup:** `npm install -D tailwindcss @tailwindcss/vite` → `vite.config.js` me `tailwindcss()` add karo → `index.css` me `@import "tailwindcss";` likho!
+### 5. Responsibility Boundaries
+- **EN:** Split **UI components** (display only) from **Feature/Container components** (state + API).
+- **Hinglish:** Ek file me 300 lines mat bharo — dikhane wala box alag, logic alag!
 
 ---
 
-## 4.3 Responsive Design (Mobile + Tablet + Laptop Sab Par Sundar!)
+## Part B: Styling & Accessibility
 
-Tailwind **Mobile-First** hota hai (pehle phone ke liye likho, phir badi screen ke liye prefix lagao):
-- Bina prefix = **Mobile** (sabse chhoti screen)
-- `md:` = **Tablet** (768px+)
-- `lg:` = **Laptop** (1024px+)
+### 1. Styling Approaches in React
+
+| Approach | Speed | Best For |
+| :--- | :--- | :--- |
+| **Plain CSS** | Easy | Tiny apps (class names can clash!) |
+| **CSS Modules** | Scoped | No class name clashes (`Card.module.css`) |
+| **Inline `style={{}}`** | Dynamic | Live numbers (e.g., progress `width`), no `:hover` |
+| **CSS-in-JS** | Flexible | Older projects (runtime cost) |
+| **Tailwind CSS** | **Fastest** | Modern apps (utility classes directly in JSX) |
+
+### 2. Tailwind Utility-First & Breakpoints (Mobile-First!)
+- **EN:** Combine small utility classes directly in `className`. Unprefixed = mobile; prefixes apply upward.
+- **Hinglish:** Alag CSS file ke bajay tag par chhote stickers chipkao!
+
+| Prefix | Min Width | Screen | Example |
+| :--- | :--- | :--- | :--- |
+| *(none)* | `0px` | Phone | `grid-cols-1` |
+| `sm:` | `640px` | Big phone | `sm:grid-cols-2` |
+| `md:` | `768px` | Tablet | `md:grid-cols-2` |
+| `lg:` | `1024px` | Laptop | `lg:grid-cols-3` |
+| `xl:` | `1280px` | Desktop | `xl:grid-cols-4` |
 
 ```jsx
-{/* Mobile me 1 column, Tablet me 2, Laptop me 3! */}
-<div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-  <Card />
-  <Card />
-  <Card />
-</div>
+<div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3" />
 ```
 
----
-
-## 4.4 Reusable UI Styling Pattern (Button Variants)
-
-Agar blue, red, aur outline buttons chahiye, toh 3 alag components mat banao — 1 `<Button>` banao:
+### 3. Reusable UI Styling Pattern (Variants)
 ```jsx
-function Button({ color = "blue", children }) {
-  const styles = {
-    blue: "bg-blue-600 text-white",
-    red: "bg-red-600 text-white",
-  };
-  return <button className={`px-4 py-2 rounded-lg ${styles[color]}`}>{children}</button>;
-}
-
-// Use:
-<Button color="blue">Save</Button>
-<Button color="red">Delete</Button>
+const btn = { blue: "bg-blue-600 text-white", red: "bg-red-600 text-white" };
+const Button = ({ color = "blue", ...p }) => <button className={`px-4 py-2 rounded ${btn[color]}`} {...p} />;
 ```
 
----
+### 4. Accessibility (a11y) & Semantic HTML
+- **EN:** Build apps usable with keyboard (`Tab`/`Enter`) and screen readers.
+- **Hinglish:** Har koi website chala sake — mouse ke bina bhi!
 
-## 4.5 Accessibility (a11y) & Semantic HTML (Sabke Liye Website!)
-
-Kuch users mouse nahi sirf keyboard (`Tab`, `Enter`) use karte hain, aur kuch users screen-reader (jo page bol kar sunata hai) use karte hain.
-
-**Bas Ye 4 Golden Habits Apnao:**
-1. Click ke liye `<div onClick>` **nahi**, asli **`<button>`** use karo!
-2. Sahi HTML tags use karo (**Semantic HTML**): `<header>`, `<nav>`, `<main>`, `<section>`, `<footer>`.
-3. Har image par clear **`alt="Student chart"`** likho.
-4. Sirf icon (jaise ❌) wale button par **`aria-label="Close"`** likho taaki screen-reader bol sake!
-
----
-
-## Self-Test (Check Karo Kitna Samajh Aaya!)
-
-1. **Q1:** `function card()` likhne se React component kaam karega kya? Kyun?
-2. **Q2:** Do sibling boxes ko ek hi search text share karna hai — `useState` kahan rakhein?
-3. **Q3:** `className="grid-cols-1 md:grid-cols-2"` me phone par kitne columns dikhenge?
-
-<details>
-<summary>Click karke Answer Dekho</summary>
-
-1. **Nahi!** Component naam hamesha **Capital letter** se shuru hona chahiye (`function Card()`).
-2. Unke **common Parent** component me (Lifting State Up)!
-3. **1 column** (kyunki `md:` sirf 768px+ screens par lagta hai).
-
-</details>
+| Bad | Good |
+| :--- | :--- |
+| `<div onClick={save}>Save</div>` | `<button type="button" onClick={save}>Save</button>` |
+| `<div>` for everything | `<header>`, `<nav>`, `<main>`, `<footer>` |
+| `<img src="a.png" />` | `<img src="a.png" alt="Sales chart" />` |
+| `<button>X</button>` | `<button aria-label="Close">X</button>` |
 
 ---
 
-## Exam / Viva Quick Answers
+## Common Traps (1 Glance)
 
-1. **What are Props?** — Read-only inputs passed from parent to child components to make components reusable.
-2. **What is the `children` prop?** — A built-in prop containing whatever JSX is placed between a component's opening and closing tags (`<Card>...</Card>`).
-3. **What is Lifting State Up?** — Moving shared state up to the closest common parent so sibling components stay synchronized via props.
-4. **Why use `<button>` instead of `<div onClick>`?** — `<button>` has built-in keyboard focus (`Tab`), `Enter`/`Space` activation, and screen-reader accessibility.
+| Mistake | Fix |
+| :--- | :--- |
+| `function card()` (lowercase) | `function Card()` (Capital!) |
+| `props.price = 10` (mutating prop) | Props are read-only; ask Parent via callback |
+| `{count && <Badge />}` (`0` prints!) | `{count > 0 && <Badge />}` |
+
+## Quick Viva Check
+
+| Question | Short Answer |
+| :--- | :--- |
+| Props vs State? | Props come from Parent (read-only); State is internal & changeable. |
+| Lifting state up? | Moving shared state to nearest common Parent of siblings. |
+| Utility-first CSS? | Applying small single-purpose classes (`p-4 flex`) directly in JSX. |
+| Why semantic HTML? | Built-in keyboard support, screen-reader meaning, and better SEO. |
